@@ -1,4 +1,3 @@
-
 Class Driver
 ============
 
@@ -9,4 +8,6 @@ Class Documentation
 
 .. doxygenclass:: dephan_ros::Driver
     :members:
-    :private-members:
+
+.. doxygenstruct:: dephan_ros::DriverRuntimeOptions
+    :members:

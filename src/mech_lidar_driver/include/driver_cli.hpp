@@ -29,9 +29,10 @@ struct CliOptions {
     bool config_provided = false;
     bool help = false;
 
-    std::string http_host = "192.168.0.120";
-    int http_port = 80;
-    int http_timeout_ms = 3000;
+    /** Resolved by parse_cli for HTTP commands only. */
+    std::string http_host;
+    int http_port = 0;
+    int http_timeout_ms = 0;
 
     HttpCommandType http_command = HttpCommandType::None;
     std::string http_path;
@@ -41,7 +42,7 @@ struct CliOptions {
     std::string config_value;
 };
 
-/** Parse driver arguments while ignoring ROS remapping arguments. */
+/** Parse driver arguments and resolve an optional HTTP command target. */
 CliOptions parse_cli(const std::vector<std::string>& arguments);
 
 /** Return true when a one-shot LiDAR HTTP command was selected. */
@@ -50,7 +51,7 @@ bool has_http_command(const CliOptions& options);
 /** Print driver and HTTP command help. */
 void print_cli_help(std::ostream& output, const std::string& ros_command);
 
-/** Load the configured JSON file, or the legacy default when omitted. */
+/** Load the configured JSON file or the built-in UDP defaults. */
 nlohmann::json load_driver_configuration(
     const CliOptions& options, std::ostream& output
 );

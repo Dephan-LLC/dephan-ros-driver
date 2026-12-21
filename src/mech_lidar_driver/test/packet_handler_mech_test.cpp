@@ -1,5 +1,6 @@
 #include "packet_handler_mech.hpp"
 #include "full_scan_assembler.hpp"
+#include "scan_geometry.hpp"
 
 #include <gtest/gtest.h>
 
@@ -27,8 +28,8 @@ void write_u32_le(uint8_t* data, uint32_t value) {
 
 packet::raw_packet_t make_packet(uint16_t encoder_index = 115) {
     auto raw = std::make_unique<uint8_t[]>(packet::PKT_LEN);
-    raw[0] = pkt_hdl_Mech::magic;
-    raw[1] = pkt_hdl_Mech::protocol_version;
+    raw[0]   = pkt_hdl_Mech::magic;
+    raw[1]   = pkt_hdl_Mech::protocol_version;
     write_u16_le(raw.get() + 2, 0x1234);
     write_u16_le(raw.get() + 4, 10);
     write_u16_le(raw.get() + 6, encoder_index);
@@ -39,9 +40,8 @@ packet::raw_packet_t make_packet(uint16_t encoder_index = 115) {
     return raw;
 }
 
-packet::raw_packet_t make_packet(
-    uint16_t rotation, uint16_t encoder_index, uint32_t distance_mm
-) {
+packet::raw_packet_t
+make_packet(uint16_t rotation, uint16_t encoder_index, uint32_t distance_mm) {
     auto raw = make_packet(encoder_index);
     write_u16_le(raw.get() + 2, rotation);
     write_u32_le(raw.get() + 16, distance_mm);
@@ -81,7 +81,7 @@ TEST(PacketHandlerMech, MapsNoObjectDistanceToInfinity) {
 
 TEST(PacketHandlerMech, RejectsUnsupportedVersion) {
     auto raw = make_packet();
-    raw[0] = 0x67;
+    raw[0]   = 0x67;
 
     EXPECT_THROW(pkt_hdl_Mech packet(std::move(raw)), std::runtime_error);
 }
@@ -95,12 +95,11 @@ TEST(FullScanAssembler, CompletesOnlyAfterAllUniquePacketPositions) {
 
     for (size_t index = 0; index < assembler.PACKETS_PER_REV; ++index) {
         const uint16_t encoder = static_cast<uint16_t>(
-            (assembler.PACKETS_PER_REV - index - 1) * pkt_hdl_Mech::CHANELLS
+            (assembler.PACKETS_PER_REV - index - 1) * pkt_hdl_Mech::CHANNELS
         );
         pkt_hdl_Mech packet(make_packet(7, encoder, encoder + 1000U));
         EXPECT_EQ(
-            assembler.add_packet(packet),
-            index + 1 == assembler.PACKETS_PER_REV
+            assembler.add_packet(packet), index + 1 == assembler.PACKETS_PER_REV
         );
     }
 
@@ -127,4 +126,117 @@ TEST(FullScanAssembler, IgnoresDuplicatesAndDropsIncompleteRevolution) {
     EXPECT_FALSE(assembler.add_packet(stale));
     EXPECT_EQ(assembler.rotation_counter(), 11);
     EXPECT_EQ(assembler.packet_count(), 1U);
+}
+
+TEST(FullScanAssembler, StartsCleanlyAfterDeviceReboot) {
+    using namespace std::chrono;
+    dephan_ros::FullScanAssembler assembler;
+    const auto t0 = dephan_ros::FullScanAssembler::Clock::time_point{};
+    EXPECT_FALSE(
+        assembler.add_packet(pkt_hdl_Mech(make_packet(1000, 0, 5000)), 0, t0)
+    );
+    for (size_t i = 0; i < assembler.PACKETS_PER_REV; ++i) {
+        const auto encoder = static_cast<uint16_t>(i * pkt_hdl_Mech::CHANNELS);
+        EXPECT_EQ(
+            assembler.add_packet(
+                pkt_hdl_Mech(make_packet(1, encoder, 1000)), 0,
+                t0 + seconds(3) + milliseconds(5 * i)
+            ),
+            i + 1 == assembler.PACKETS_PER_REV
+        );
+    }
+    EXPECT_EQ(assembler.rotation_counter(), 1);
+    EXPECT_EQ(assembler.discarded_revolutions(), 1U);
+    EXPECT_FLOAT_EQ(assembler.ranges_mm()[0], 1000.0F);
+    EXPECT_FLOAT_EQ(assembler.ranges_mm()[115], 1000.0F);
+}
+
+TEST(FullScanAssembler, ContinuousStalePacketsCannotBlockRecovery) {
+    using namespace std::chrono;
+    dephan_ros::FullScanAssembler assembler;
+    const auto t0 = dephan_ros::FullScanAssembler::Clock::time_point{};
+    assembler.add_packet(pkt_hdl_Mech(make_packet(1000, 0, 5000)), 0, t0);
+    for (int i = 1; i < 5; ++i) {
+        assembler.add_packet(
+            pkt_hdl_Mech(make_packet(1, 115 * i, 1000)), 0,
+            t0 + milliseconds(50 * i)
+        );
+        EXPECT_EQ(assembler.rotation_counter(), 1000);
+    }
+    assembler.add_packet(
+        pkt_hdl_Mech(make_packet(2, 0, 1000)), 0, t0 + milliseconds(260)
+    );
+    EXPECT_EQ(assembler.rotation_counter(), 2);
+    EXPECT_EQ(assembler.packet_count(), 1U);
+    EXPECT_EQ(assembler.discarded_revolutions(), 1U);
+}
+
+TEST(FullScanAssembler, ResetsPartialDataOnReconnectOrPcapRewind) {
+    dephan_ros::FullScanAssembler assembler;
+    assembler.add_packet(pkt_hdl_Mech(make_packet(9, 0, 5000)));
+    assembler.reset();
+    EXPECT_FALSE(assembler.complete());
+    EXPECT_EQ(assembler.packet_count(), 0U);
+    for (size_t i = 1; i < assembler.PACKETS_PER_REV; ++i) {
+        const auto encoder = static_cast<uint16_t>(i * pkt_hdl_Mech::CHANNELS);
+        EXPECT_FALSE(
+            assembler.add_packet(pkt_hdl_Mech(make_packet(9, encoder, 1000)))
+        );
+    }
+    EXPECT_TRUE(assembler.add_packet(pkt_hdl_Mech(make_packet(9, 0, 1000))));
+    EXPECT_FLOAT_EQ(assembler.ranges_mm()[0], 1000.0F);
+    assembler.reset();
+    EXPECT_EQ(assembler.discarded_revolutions(), 1U);
+}
+
+TEST(FullScanAssembler, HandlesCounterWrapAndDoesNotRepublishDuplicates) {
+    dephan_ros::FullScanAssembler assembler;
+    assembler.add_packet(pkt_hdl_Mech(make_packet(65535, 0, 5000)));
+    for (size_t i = 0; i < assembler.PACKETS_PER_REV; ++i) {
+        const auto encoder = static_cast<uint16_t>(i * pkt_hdl_Mech::CHANNELS);
+        EXPECT_EQ(
+            assembler.add_packet(pkt_hdl_Mech(make_packet(0, encoder, 1000))),
+            i + 1 == assembler.PACKETS_PER_REV
+        );
+    }
+    EXPECT_FALSE(
+        assembler.add_packet(pkt_hdl_Mech(make_packet(65535, 115, 5000)))
+    );
+    EXPECT_FALSE(assembler.add_packet(pkt_hdl_Mech(make_packet(0, 0, 5000))));
+    EXPECT_TRUE(assembler.complete());
+    EXPECT_EQ(assembler.rotation_counter(), 0);
+    EXPECT_EQ(assembler.discarded_revolutions(), 1U);
+    EXPECT_FLOAT_EQ(assembler.ranges_mm()[0], 1000.0F);
+}
+
+TEST(ScanGeometry, UsesLastRayAndConsistentPointTiming) {
+    const auto full   = dephan_ros::scan_geometry(1.0, 10, 0, 2300);
+    const auto single = dephan_ros::scan_geometry(1.0, 10, 2185, 115);
+    EXPECT_FLOAT_EQ(full.angle_min, 1.0F);
+    EXPECT_FLOAT_EQ(
+        full.angle_max, full.angle_min + 2299 * full.angle_increment
+    );
+    EXPECT_FLOAT_EQ(single.angle_max, full.angle_max);
+    EXPECT_FLOAT_EQ(full.scan_time, 0.1F);
+    EXPECT_FLOAT_EQ(single.scan_time, 0.005F);
+    EXPECT_FLOAT_EQ(single.time_increment, full.time_increment);
+    EXPECT_FLOAT_EQ(full.time_increment, 0.1F / 2300);
+    EXPECT_FLOAT_EQ(dephan_ros::scan_geometry(0.0, 0, 0, 2300).scan_time, 0.1F);
+}
+
+TEST(ScanGeometry, AnchorsFirstRayToHostTimeWhenPacketsAreReordered) {
+    dephan_ros::FullScanAssembler assembler;
+    const pkt_hdl_Mech second(make_packet(1, 115, 1000));
+    // HZ=10, 2300 rays. The 230th ray is acquired 229/23000 s after ENC=0.
+    const int64_t received_ns = 1000000000;
+    EXPECT_EQ(
+        dephan_ros::first_ray_stamp_ns(received_ns, second, false), 995043478
+    );
+    EXPECT_EQ(dephan_ros::first_ray_stamp_ns(0, second, true), 0);
+    assembler.add_packet(second, received_ns);
+    assembler.add_packet(
+        pkt_hdl_Mech(make_packet(1, 0, 1000)), received_ns + 5000000
+    );
+    EXPECT_EQ(assembler.first_ray_ns(), 990043478);
+    EXPECT_EQ(assembler.timestamp_seconds(), 42U);
 }

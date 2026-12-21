@@ -1,4 +1,4 @@
-#include "reciever_socket.hpp"
+#include "receiver_socket.hpp"
 
 #include <gtest/gtest.h>
 

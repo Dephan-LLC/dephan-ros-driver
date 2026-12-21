@@ -5,7 +5,7 @@
 
 /**
  * @file packet_handler_mech.hpp
- * @brief Raw packets handler class for mechanical LiDar
+ * @brief UDP packet decoder for mechanical LiDARs
  */
 
 #ifndef PCK_HDL_MECH_HPP
@@ -18,7 +18,7 @@
 
 namespace dephan_ros {
 /**
- * Decodes one 936-byte M360 UDP packet according to the firmware contract.
+ * Decodes one 936-byte LiDAR UDP packet according to the firmware contract.
  */
 class pkt_hdl_Mech : public packet {
 
@@ -46,7 +46,7 @@ public:
     /**
      * Number of channels in one UDP packet.
      */
-    static const int CHANELLS = 115;
+    static const int CHANNELS = 115;
 
     /**
      * Number of points in one full revolution.
@@ -94,20 +94,20 @@ public:
     /**
      * Ranges to the points within one scan packet.
      */
-    float ranges[CHANELLS] = {0.0};
+    float ranges[CHANNELS] = {0.0};
 
     /**
      * Intensities of the points within one scan packet.
      */
-    float intensities[CHANELLS] = {0.0};
+    float intensities[CHANNELS] = {0.0};
 
     /**
      * Angles of the points within one scan packet.
      */
-    float angles[CHANELLS] = {0.0};
+    float angles[CHANNELS] = {0.0};
 
     /**
-     * Raw packet that have to be handeled
+     * Raw bytes owned by this decoder.
      */
     raw_packet_t raw_pkt;
 

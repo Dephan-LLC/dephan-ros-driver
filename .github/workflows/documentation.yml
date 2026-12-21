@@ -1,74 +1,64 @@
-name: documentation
+name: Documentation
 
-on: [push, pull_request, workflow_dispatch]
-    
+on:
+  push:
+    branches: [main, ros1]
+  pull_request:
+    branches: [main, ros1]
+  workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  docs:
-    runs-on: ubuntu-22.04
+  preview:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-      - name: Install dependencies
-        run: |
-          pip install sphinx breathe sphinx_copybutton sphinx_tabs sphinx_rtd_theme sphinx_favicon
-          sudo apt-get update
-          sudo apt-get install -y doxygen
-
-      - name: Build main
-        working-directory: ./src/docs
-        if: ${{ github.ref == 'refs/heads/main' }}
-        run: |
-          export CURRENT_VERSION=docs
-          make html 
-
-      - name: Build ros1
-        working-directory: ./src/docs
-        if: ${{ github.ref == 'refs/heads/ros1' }}
-        run: |
-          export CURRENT_VERSION=ROS:noetic
-          git fetch origin main:main
-          git checkout main -- source/conf.py
-          make html 
-
-      - name: Build ros2
-        working-directory: ./src/docs
-        if: ${{ github.ref == 'refs/heads/ros2' }}
-        run: |
-          export CURRENT_VERSION=ROS:jazzy
-          git fetch origin main:main
-          git checkout main -- source/conf.py
-          make html 
-
-      - name: Deploy Greetings to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'}}
         with:
-          publish_branch: gh-pages
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./src/docs/build/html
-          destination_dir: docs
-          enable_jekyll: false
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y doxygen
+      - run: python -m pip install -r src/docs/requirements.txt
+      - run: make -C src/docs html SPHINXOPTS="-W --keep-going"
 
-      - name: Deploy ROS:noetic version to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/ros1'}}
+  publish:
+    if: github.event_name != 'pull_request' && (github.ref_name == 'main' || github.ref_name == 'ros1')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-ros-docs
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
         with:
-          publish_branch: gh-pages
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./src/docs/build/html
-          destination_dir: noetic
-          enable_jekyll: false
-
-      - name: Deploy ROS:jazzy version to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/ros2'}}
+          ref: main
+          path: jazzy
+          persist-credentials: false
+      - uses: actions/checkout@v4
         with:
-          publish_branch: gh-pages
+          ref: ros1
+          path: noetic
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y doxygen
+      - run: python -m pip install -r jazzy/src/docs/requirements.txt -r noetic/src/docs/requirements.txt
+      - name: Build both versions and the installation page
+        run: |
+          mkdir public
+          for distro in jazzy noetic; do
+            make -C "$distro/src/docs" html SPHINXOPTS="-W --keep-going"
+            cp -R "$distro/src/docs/build/html" "public/$distro"
+            test -s "public/$distro/installation.html"
+          done
+          cp jazzy/src/docs/installation.html public/index.html
+          cp jazzy/src/docs/installation.html public/installation.html
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./src/docs/build/html
-          destination_dir: jazzy
-          enable_jekyll: false
-
+          publish_branch: gh-pages
+          publish_dir: ./public

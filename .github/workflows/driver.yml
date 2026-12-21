@@ -1,0 +1,35 @@
+name: ROS 2 Jazzy driver
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  driver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build Jazzy environment
+        run: docker build -f docker/ros2-jazzy.Dockerfile -t driver-test:jazzy docker
+
+      - name: Build, test and launch the installed package on loopback
+        run: |
+          docker run --rm --network none \
+            -v "$GITHUB_WORKSPACE/src:/checkout/src:ro" -w /tmp/ws \
+            driver-test:jazzy bash -eo pipefail -c '
+              source /opt/ros/jazzy/setup.bash
+              cp -a /checkout/src .
+              export MAKEFLAGS=-j2 CMAKE_BUILD_PARALLEL_LEVEL=2
+              colcon build --event-handlers console_direct+
+              colcon test --event-handlers console_direct+ --return-code-on-test-failure
+              colcon test-result --verbose
+              source install/setup.bash
+              test "$(ros2 pkg prefix mech_lidar_driver)" = "$PWD/install/mech_lidar_driver"
+              test -x install/mech_lidar_driver/lib/mech_lidar_driver/mech_driver
+              bash src/mech_lidar_driver/test/udp_smoke.sh
+            '

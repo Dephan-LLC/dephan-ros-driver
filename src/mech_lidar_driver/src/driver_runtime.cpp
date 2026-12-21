@@ -23,6 +23,8 @@ DriverRuntimeOptions make_runtime_options(const DriverConfig& configuration) {
     options.pointcloud_topic = configuration.pointcloud_topic;
     options.frame_id = configuration.frame_id;
     options.angle_offset_rad = configuration.angle_offset_deg * PI / 180.0;
+    options.range_min_m = configuration.range_min_m;
+    options.range_max_m = configuration.range_max_m;
     options.safety_debug = configuration.safety_debug;
     options.http_host = configuration.http_host;
     options.http_port = configuration.http_port;

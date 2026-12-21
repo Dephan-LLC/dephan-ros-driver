@@ -1,6 +1,9 @@
 build/
-!src/docs/build
 install/
 log/
 devel/
+.venv/
+__pycache__/
+*.py[cod]
 .vscode/
+.DS_Store

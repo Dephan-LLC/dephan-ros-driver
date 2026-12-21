@@ -1,212 +1,131 @@
-=====================
-DEPHAN ROS node howto
-=====================
+Configure the LiDAR node
+========================
 
+Input and output
+----------------
 
-Description
------------
+Use ``udp.launch.py`` for live packets. For offline playback use
+``pcap.launch.py`` with the absolute path to the capture. The
+recording loops at the end. Use a capture of one LiDAR per file. A file
+without any complete scans in the selected mode produces an error. For
+partial revolutions, use the SINGLE mode described below.
 
-The best way to use driver as you want is specify json configuration file for the driver operation.
+.. code-block:: bash
 
-There are two types of configuration files: for *udp operation* and for *pcap-based operation*.
+    ros2 launch mech_lidar_driver pcap.launch.py pcap_path:=/data/lidar.pcap
 
-For both types there is a ``"capture type"`` parameter which can take only two values: ``"FULL"`` and ``"SINGLE"``.
+The node publishes relative topic names. Without a namespace they resolve to
+the following topics.
 
-When using the ``"FULL"`` type, 360-degree view packets will be captured, whereas in the ``"SINGLE"`` mode, packets will be captured singly.
+.. list-table::
+   :header-rows: 1
+   :widths: 23 32 45
 
-UDP operation
-^^^^^^^^^^^^^
+   * - Topic
+     - Message
+     - Content
+   * - ``/scan``
+     - ``LaserScan``
+     - Ranges in metres, intensity, infinity for missing returns
+   * - ``/points``
+     - ``PointCloud2``
+     - XYZ in metres, z = 0, NaN for missing returns
+   * - ``/diagnostics``
+     - ``DiagnosticArray``
+     - Stream state, packet and scan counts, socket recovery
 
-It is used to work with a real lidar device connected to the ROS node via UDP.
+With ``capture_type:=FULL`` the node waits for 20 distinct packet positions
+in the same revolution. A complete scan contains 2,300 rays. A missing
+packet causes that revolution to be dropped. Use ``capture_type:=SINGLE``
+for one 115-ray message per packet.
 
-You can find default configurations for UDP mode by ``src/mech_lidar_driver/configs/default_udp_config.json``:
+Geometry and time
+-----------------
 
-.. code-block:: javascript
+The default ``frame_id`` is ``laser``. The first encoder sample is at
+``angle_offset_deg`` (90 degrees by default). Angles increase around +Z,
+with zero along +X. The angular step is 360 / 2,300 degrees.
+Set the offset to match the sensor convention and publish a static transform
+from ``base_link`` to the sensor frame using the measured mounting pose.
+Avoid applying the same rotation in both places.
+
+The driver estimates the first ray's ROS timestamp from host receipt time,
+encoder position and rotation frequency. Network and host scheduling delays
+remain. The device timestamp may be on a different clock. Do not assume
+hardware time synchronization. Both output messages share the same header.
+
+Set ``range_min_m`` and ``range_max_m`` to the usable limits of your unit.
+The defaults of 0 and 100 metres are software settings. The reported limits
+stay constant when objects enter or leave the scene.
+
+JSON configuration
+------------------
+
+Use ``config`` for a JSON file and pass individual launch arguments to
+override its values. In JSON, ``ip``, ``port`` and ``topic`` correspond to
+``source_ip``, ``udp_port`` and ``scan_topic``. An example for a rear LiDAR
+is shown below.
+
+.. code-block:: json
 
     {
         "mode": "UDP",
-        "name": "test_UDP",
-        "ip": "192.168.0.120",
-        "port": 50007,
-        "topic": "laserscan_data_udp",
-        "capture_type": "FULL"
+        "ip": "192.168.0.121",
+        "port": 50008,
+        "topic": "scan",
+        "pointcloud_topic": "points",
+        "capture_type": "FULL",
+        "frame_id": "rear_laser",
+        "range_min_m": 0.0,
+        "range_max_m": 100.0
     }
 
-You can change the last 5 fields according to your preferences.
+.. code-block:: bash
 
-The ``ip`` field is used as a source-IP filter for incoming UDP packets.
-Use ``"0.0.0.0"`` or an empty string to accept packets from any source.
-This is useful in Docker Desktop/NAT environments where the visible source
-address may differ from the LiDAR address.
+    ros2 launch mech_lidar_driver udp.launch.py config:=/data/rear.json
 
-Configuration validation
-^^^^^^^^^^^^^^^^^^^^^^^^
+To run the executable directly, pass ``--config /data/rear.json``. With no
+arguments it uses the built-in UDP settings.
 
-The configuration is validated before ROS polling starts. ``mode``,
-``capture_type`` and ``topic`` are always required. UDP mode also requires
-``ip`` and ``port``; PCAP mode requires ``pcap_path``. Ports must be in the
-``1..65535`` range, timeout and polling periods must be positive, and unknown
-JSON keys are rejected to expose spelling errors.
+.. code-block:: bash
 
-JSON values provide defaults for runtime options. ROS 2 parameters declared by
-the node override those runtime values. Command-line HTTP connection options
-apply only when an HTTP CLI command is executed.
+    ros2 run mech_lidar_driver mech_driver --config /data/rear.json
 
-The ROS 2 executor handles ROS callbacks while UDP or PCAP polling runs in a
-dedicated worker thread. Polling exceptions shut down the ROS context and make
-the process return a non-zero result.
+Multiple LiDARs
+---------------
 
-In ``FULL`` capture mode the driver groups packets by the firmware ``ROT``
-counter and publishes only after all 20 unique ``ENC`` positions are present.
-An incomplete revolution is discarded when a newer counter arrives.
+Set a distinct destination port on each device. Run each command in its own
+terminal with the workspace sourced.
 
-PCAP-based operation
-^^^^^^^^^^^^^^^^^^^^
+.. code-block:: bash
 
-It is used when there is no real device at hand, but there is a file with recorded traffic from it.
+    ros2 launch mech_lidar_driver udp.launch.py namespace:=front node_name:=front_driver \
+      source_ip:=192.168.0.120 udp_port:=50007 frame_id:=front_laser
 
-You can find default configurations for UDP mode by ``src/mech_lidar_driver/configs/default_pcap_config.json``:
+.. code-block:: bash
 
-.. code-block:: javascript
+    ros2 launch mech_lidar_driver udp.launch.py namespace:=rear node_name:=rear_driver \
+      source_ip:=192.168.0.121 udp_port:=50008 frame_id:=rear_laser
 
-    {
-        "mode": "PCAP",
-        "name": "test_PCAP",
-        "pcap_path": "/root/test.pcap",
-        "topic": "laserscan_data_pcap",
-        "capture_type": "FULL"
-    }
+Subscribe to ``/front/scan`` and ``/rear/scan``. Publish both transforms from
+the robot base to ``front_laser`` and ``rear_laser``. For optional HTTP zone
+visualization, enable ``safety_debug:=true``. By default the HTTP client uses
+the configured device IP. With a wildcard filter or PCAP input, specify
+``http_host`` explicitly. See :doc:`http_api` for one-shot requests.
 
-You can change the last 4 fields according to your preferences.
+Troubleshooting
+---------------
 
-
-Usage
------
-
-Usage scenarios
-^^^^^^^^^^^^^^^
-
-1. Show help information:
-
-.. code-block:: shell
-
-    ros2 run mech_lidar_driver mech_driver --help
-
-
-2. Run node with default configuration by ``src/mech_lidar_driver/configs/default_udp_config.json``:
-
-.. code-block:: shell
-
-    ros2 run mech_lidar_driver mech_driver
-
-3. Run node with user-specified configuration:
-
-.. code-block:: shell
-
-    ros2 run mech_lidar_driver mech_driver --config <RELATIVE_PATH_TO_JSON_CONFIG>
-
-4. Run HTTP API command without starting ROS polling:
-
-.. code-block:: shell
-
-    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-config
-
-See :doc:`LiDAR HTTP API CLI <http_api>` for the full command list.
-
-Launch files
-^^^^^^^^^^^^
-
-The package provides three launch files:
-
-* ``driver.launch.py`` exposes all parameters and remains the generic entry point;
-* ``udp.launch.py`` selects the default UDP configuration;
-* ``pcap.launch.py`` selects the default PCAP configuration.
-
-Start a full UDP scan:
-
-.. code-block:: shell
-
-    ros2 launch mech_lidar_driver udp.launch.py \
-      source_ip:=192.168.0.120 udp_port:=50007 \
-      scan_topic:=scan pointcloud_topic:=points frame_id:=base_link
-
-Publish each 115-point packet instead of a complete revolution:
-
-.. code-block:: shell
-
-    ros2 launch mech_lidar_driver udp.launch.py capture_type:=SINGLE
-
-Replay a PCAP file:
-
-.. code-block:: shell
-
-    ros2 launch mech_lidar_driver pcap.launch.py \
-      pcap_path:=/data/lidar.pcap capture_type:=FULL
-
-For two lidars, each instance must use a unique node name, namespace, UDP port
-and output topics:
-
-.. code-block:: shell
-
-    ros2 launch mech_lidar_driver udp.launch.py namespace:=front \
-      node_name:=front_driver source_ip:=192.168.0.120 udp_port:=50007 \
-      scan_topic:=scan pointcloud_topic:=points
-    ros2 launch mech_lidar_driver udp.launch.py namespace:=rear \
-      node_name:=rear_driver source_ip:=192.168.0.121 udp_port:=50008 \
-      scan_topic:=scan pointcloud_topic:=points
-
-Runtime parameters
-^^^^^^^^^^^^^^^^^^
-
-Declared ROS 2 parameters override values loaded from JSON. The generic launch
-file exposes ``capture_type``, ``source_ip``,
-``udp_port``, ``pcap_path``, ``scan_topic``,
-``pointcloud_topic``, ``frame_id``, ``angle_offset_deg``,
-``udp_reconnect_initial_ms``, ``udp_reconnect_max_ms`` and the HTTP/Safety
-Zones settings. This ordering makes a validated JSON file
-the base configuration while launch arguments configure a specific deployment.
-
-Diagnostics
-^^^^^^^^^^^
-
-Diagnostics are enabled by default and published as
-``diagnostic_msgs/msg/DiagnosticArray`` on ``diagnostics``. The status
-contains the transport, age of the last scan, valid packet count, published
-message count, invalid packet count, discarded incomplete revolutions and UDP
-socket recovery state/counters. It
-changes to ``WARN`` with ``No scan data`` after
-``no_data_timeout_s`` (default 2 seconds). Use
-``diagnostics_enabled``, ``diagnostics_topic``,
-``diagnostics_period_s`` and ``no_data_timeout_s`` to configure
-monitoring.
-
-After a system error from ``poll`` or ``recvfrom``, the UDP socket is recreated
-without stopping the node. Diagnostics changes to ``ERROR`` with
-``UDP socket recovering`` while retries use exponential backoff from
-``udp_reconnect_initial_ms`` (250 ms) up to ``udp_reconnect_max_ms`` (5 s).
-Normal receive timeouts while the motor is stopped do not trigger recovery.
-
-For UDP, ``hardware_id`` uses the configured source IP. When the source filter
-is disabled with ``0.0.0.0`` for Docker/NAT, it uses ``http_host`` instead so
-multiple devices remain distinguishable.
-
-
-Operation testing
-^^^^^^^^^^^^^^^^^
-
-To ensure that driver works correctly you can capture publishing data.
-
-1. For default configuration:
-
-.. code-block:: shell
-
-    ros2 topic echo --once /scan
-    ros2 topic echo --once /points
-    ros2 topic echo --once /diagnostics
-
-
-2. For user-specified configuration:
-
-.. code-block:: shell
-
-    ros2 topic echo <JSON_CONFIG["topic"]>
+* **No scan data** after two seconds. Check that the device sends UDP to
+  the correct host and port. On Linux, inspect packet lengths with
+  ``sudo tcpdump -ni any -c 10 'udp dst port 50007'``. Expect a 936-byte
+  UDP payload. Verify the source address and any container port mapping.
+* **Packet count increases but scans stop**. Check packet loss, firmware
+  compatibility and the destination port. Try ``capture_type:=SINGLE`` to
+  distinguish incomplete revolutions from a lack of incoming data.
+* **RViz shows no data**. Set the fixed frame to the scan frame or provide
+  a valid transform. Verify the namespace and actual topic name.
+* **Socket error**. The node retries with a delay starting at
+  ``udp_reconnect_initial_ms`` (250 ms) up to ``udp_reconnect_max_ms``
+  (5,000 ms). Diagnostics are enabled by default with a one-second period.
+  Adjust ``no_data_timeout_s`` to change when a missing scan raises a warning.

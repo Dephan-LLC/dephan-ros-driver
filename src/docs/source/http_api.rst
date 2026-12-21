@@ -17,11 +17,17 @@ Connection options
         --http-timeout-ms 3000 \
         <command>
 
-``--lidar-ip`` is an alias for ``--http-host``. Defaults are:
+``--lidar-ip`` is an alias for ``--http-host``. Reads use these defaults when
+no configuration or address is specified.
 
 * host: ``192.168.0.120``
 * port: ``80``
 * timeout: ``3000 ms``
+
+Writes require an explicit device address. Supply ``--lidar-ip`` or
+``--config`` with a concrete ``http_host`` or device ``ip``.
+Explicit command-line options override the JSON file. Check the target
+with ``--get-status`` before changing settings.
 
 The driver does not send Basic Auth credentials. Endpoints or parameters
 requiring authorization return an HTTP error such as ``401 Unauthorized``.
@@ -31,13 +37,13 @@ Read commands
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --get-config
-    ros2 run mech_lidar_driver mech_driver --get-status
-    ros2 run mech_lidar_driver mech_driver --get-features
-    ros2 run mech_lidar_driver mech_driver --get-version
-    ros2 run mech_lidar_driver mech_driver --get-version-string
-    ros2 run mech_lidar_driver mech_driver --get-log
-    ros2 run mech_lidar_driver mech_driver --get-timestamp
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-config
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-status
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-features
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-version
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-version-string
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-log
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-timestamp
 
 These commands call:
 
@@ -56,12 +62,10 @@ Change one configuration parameter:
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --set-config motor_speed 10
-    ros2 run mech_lidar_driver mech_driver --set-config motor_speed 0
-    ros2 run mech_lidar_driver mech_driver --set-config preemptive_conns true
-    ros2 run mech_lidar_driver mech_driver --set-config logger_level '"INFO"'
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-config motor_speed 10
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-config motor_speed 0
 
-The third argument to ``--set-config`` is sent as the raw JSON token body for
+The second argument to ``--set-config`` is sent as the raw JSON token body for
 ``POST /config/{name}``. Strings must include JSON quotes, for example
 ``'"INFO"'``.
 
@@ -69,20 +73,19 @@ Change several configuration parameters with one request:
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --set-config-json '{"motor_speed":10,"udp_dest_port":50007}'
-    ros2 run mech_lidar_driver mech_driver --set-config-json @config_patch.json
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-config-json '{"motor_speed":10,"udp_dest_port":50007}'
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-config-json @config_patch.json
 
 ``--set-config-json`` sends a flat JSON object to ``POST /config.json``.
-Parameters are applied one by one by the device firmware; the operation is not
-atomic.
+The firmware applies each field separately. A failed operation may leave some fields updated.
 
 Service commands
 ----------------
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --save-preset
-    ros2 run mech_lidar_driver mech_driver --jump-to-bootloader
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --save-preset
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --jump-to-bootloader
 
 These commands call:
 
@@ -99,33 +102,33 @@ Read current zones, settings and status:
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --get-zones
-    ros2 run mech_lidar_driver mech_driver --get-zone-settings
-    ros2 run mech_lidar_driver mech_driver --get-zone-status
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-zones
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-zone-settings
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-zone-status
 
 Write zones and settings. JSON bodies can be passed inline or with ``@file``:
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --set-zones @zones.json
-    ros2 run mech_lidar_driver mech_driver --add-zone @zone.json
-    ros2 run mech_lidar_driver mech_driver --set-zone-settings @zone_settings.json
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-zones @zones.json
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --add-zone @zone.json
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-zone-settings @zone_settings.json
 
 Delete, reset and save:
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --delete-zone front_sector
-    ros2 run mech_lidar_driver mech_driver --reset-zones
-    ros2 run mech_lidar_driver mech_driver --reset-zones front_sector
-    ros2 run mech_lidar_driver mech_driver --save-zones
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --delete-zone front_sector
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --reset-zones
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --reset-zones front_sector
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --save-zones
 
 Download LUT and stream status events:
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --get-zones-lut /tmp/zones_lut.bin
-    ros2 run mech_lidar_driver mech_driver --safety-events
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-zones-lut /tmp/zones_lut.bin
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --safety-events
 
 ``--safety-events`` opens ``GET /safety_events`` and prints the server-sent
 event stream until the connection closes or the command is interrupted. A
@@ -146,15 +149,14 @@ null byte.
 The LUT file starts with a one-byte zone count for the current monitoring case.
 Each zone then occupies 48 bytes for its null-padded name followed by 2300
 little-endian ``uint32`` distance thresholds in millimetres. Its total size is
-``1 + zone_count * (48 + 2300 * 4)`` bytes; it is not a triggered-state
-snapshot.
+``1 + zone_count * (48 + 2300 * 4)`` bytes. It contains distance thresholds only.
 
 Log events
 ----------
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --log-events
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --log-events
 
 ``--log-events`` opens ``GET /log_events`` and prints new log server-sent
 events until the connection closes or the command is interrupted. Use
@@ -168,8 +170,8 @@ These commands are available only on firmware built with
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --get-contamination-status
-    ros2 run mech_lidar_driver mech_driver --contamination-events
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --get-contamination-status
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --contamination-events
 
 The first command reads ``GET /contamination/status.json``. The second opens
 the ``GET /contamination_events`` server-sent event stream until it is closed
@@ -182,9 +184,9 @@ The analysis sector and threshold use the regular configuration commands:
 
 .. code-block:: shell
 
-    ros2 run mech_lidar_driver mech_driver --set-config contamination_angle_start_deg 0.0
-    ros2 run mech_lidar_driver mech_driver --set-config contamination_angle_end_deg 90.0
-    ros2 run mech_lidar_driver mech_driver --set-config contamination_threshold_percent 30
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-config contamination_angle_start_deg 0.0
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-config contamination_angle_end_deg 90.0
+    ros2 run mech_lidar_driver mech_driver --lidar-ip 192.168.0.120 --set-config contamination_threshold_percent 30
 
 Angles must be in the ``0..359.9`` degree range. The threshold is an integer
 percentage in the ``0..100`` range.

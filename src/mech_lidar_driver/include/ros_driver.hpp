@@ -5,7 +5,7 @@
 
 /**
  * @file ros_driver.hpp
- * @brief ROS driver for DEPHAN LLC LiDars
+ * @brief ROS driver for DEPHAN LLC LiDARs
  */
 
 #ifndef DRIVER_HPP
@@ -22,16 +22,13 @@
 #include <memory>
 #include <mutex>
 #include <string>
-#include <pcl/point_cloud.h>
-#include <pcl/point_types.h>
-#include <pcl_conversions/pcl_conversions.h>
-#include <tins/tins.h>
+#include <tins/sniffer.h>
 #include <thread>
 #include <chrono>
-#include <functional>
 
+#include "full_scan_assembler.hpp"
 #include "packet_raw.hpp"
-#include "reciever_socket.hpp"
+#include "receiver_socket.hpp"
 #include "packet_handler_mech.hpp"
 
 namespace dephan_ros {
@@ -42,17 +39,21 @@ struct DriverRuntimeOptions {
     /**
      * Topic for PointCloud2 data derived from LaserScan ranges.
      */
-    std::string pointcloud_topic;
+    std::string pointcloud_topic = "points";
 
     /**
      * Frame id written to LaserScan, PointCloud2 and safety debug messages.
      */
-    std::string frame_id = "base_link";
+    std::string frame_id = "laser";
 
     /**
      * Angle offset in radians applied to scan angles and zone visualization.
      */
     double angle_offset_rad = 1.5707963267948966;
+
+    /** Measurement limits in metres, independent of the current scene. */
+    double range_min_m = 0.0;
+    double range_max_m = 100.0;
 
     /**
      * Enables optional safety zone marker and status topic publication.
@@ -62,9 +63,9 @@ struct DriverRuntimeOptions {
     /**
      * HTTP endpoint used by safety debug polling.
      */
-    std::string http_host = "192.168.0.120";
-    int http_port         = 80;
-    int http_timeout_ms   = 3000;
+    std::string http_host;
+    int http_port       = 80;
+    int http_timeout_ms = 3000;
 
     /**
      * Safety debug topic names and polling period.
@@ -74,12 +75,12 @@ struct DriverRuntimeOptions {
     double safety_debug_period_s    = 1.0;
 
     /** Standard diagnostics topic and no-data monitoring thresholds. */
-    bool diagnostics_enabled = true;
+    bool diagnostics_enabled      = true;
     std::string diagnostics_topic = "diagnostics";
-    double diagnostics_period_s = 1.0;
-    double no_data_timeout_s = 2.0;
-    int udp_reconnect_initial_ms = 250;
-    int udp_reconnect_max_ms = 5000;
+    double diagnostics_period_s   = 1.0;
+    double no_data_timeout_s      = 2.0;
+    int udp_reconnect_initial_ms  = 250;
+    int udp_reconnect_max_ms      = 5000;
     std::string transport;
 };
 
@@ -89,40 +90,31 @@ struct DriverRuntimeOptions {
 class Driver : public rclcpp::Node {
 private:
     /**
-     * IP address of the LiDar device.
+     * IP address of the LiDAR device.
      */
     std::string ip_addr;
 
     /**
-     * Port of the LiDar device.
+     * Port of the LiDAR device.
      */
-    unsigned port;
+    unsigned port = 0;
 
     /**
-     * Socket pointer for recieving data.
+     * Socket pointer for receiving data.
      */
     std::unique_ptr<receiver_socket> socket;
 
-    /**
-     * Path to pcap file that will be readed by driver.
+    FullScanAssembler assembler;
+
+    /** PCAP playback is paced against a monotonic clock, even across seconds.
      */
     std::string pcap_path;
-
-    /**
-     * Pointer in libtins' shiffer
-     */
     std::unique_ptr<Tins::FileSniffer> pcap_sniffer;
+    bool pcap_published      = false;
+    bool pcap_has_timestamp  = false;
+    int64_t pcap_previous_us = 0;
+    std::chrono::steady_clock::time_point pcap_deadline;
 
-    /**
-     * Stored packet's timestamp for time correct reading from the pcap
-     * file.
-     */
-    long long _prev_pkt_tmstmp;
-
-    /**
-     * Flag for LiDar angle (true for 2 pi rad segment per packet, false
-     * for 2 pi / 18 rad segment per packet)
-     */
     bool is_full = false;
 
     /**
@@ -146,8 +138,7 @@ private:
     /**
      * String publisher with raw /zones/status.json data.
      */
-    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr
-        safety_status_publisher;
+    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr safety_status_publisher;
 
     /** Standard DiagnosticArray publisher for stream health. */
     rclcpp::Publisher<diagnostic_msgs::msg::DiagnosticArray>::SharedPtr
@@ -203,25 +194,12 @@ private:
     /** Store an error for diagnostics without racing the diagnostics thread. */
     void record_socket_error(const std::string& message);
 
-    /**
-     * Poll one 115-point packet in UDP mode.
-     */
-    void _poll_udp();
+    void declare_runtime_parameters();
+    void initialize_publishers(const std::string& cloud_topic);
 
-    /**
-     * Poll one 115-point packet in PCAP mode.
-     */
-    void _poll_pcap();
-
-    /**
-     * Poll the 20 packets of one complete revolution in UDP mode.
-     */
-    void _poll_full_udp();
-
-    /**
-     * Poll the 20 packets of one complete revolution in PCAP mode.
-     */
-    void _poll_full_pcap();
+    bool receive_pcap_packet(uint8_t* buffer, int64_t& captured_us);
+    bool pace_pcap(int64_t captured_us, uint16_t frequency_hz);
+    void poll_scan(bool full);
 
 public:
     /**
@@ -232,26 +210,28 @@ public:
     /**
      * Driver UDP mode constructor.
      *
-     * @param[in] ip_addr Ip address of the LiDar device.
-     * @param[in] port Network port of the LiDar device.
-     * @param[in] topic_name Name of the LaserScan topic generated by the Driver.
-     * @param[in] is_full Flag for LiDar angle (true for 2 pi rad segment
-     * per packet, false for 2 pi / 18 rad segment per packet).
+     * @param[in] ip_addr Expected source IPv4 address.
+     * @param[in] port Local UDP destination port.
+     * @param[in] topic_name Name of the LaserScan topic generated by the
+     * Driver.
+     * @param[in] is_full Select the scan mode (true for a full revolution,
+     * false for one 115-point packet).
      * @param[in] runtime_options ROS publication and optional debug settings.
      */
     Driver(
         std::string ip_addr, unsigned port, std::string topic_name,
-        bool is_full = false,
+        bool is_full                         = false,
         DriverRuntimeOptions runtime_options = DriverRuntimeOptions()
     );
 
     /**
-     * Driver PCAP mode construcror.
+     * Driver PCAP mode constructor.
      *
      * @param[in] pcap_path Path to the target PCAP file.
-     * @param[in] topic_name Name of the LaserScan topic generated by the Driver.
-     * @param[in] is_full Flag for LiDar angle (true for 2 pi rad segment
-     * per packet, false for 2 pi / 18 rad segment per packet).
+     * @param[in] topic_name Name of the LaserScan topic generated by the
+     * Driver.
+     * @param[in] is_full Select the scan mode (true for a full revolution,
+     * false for one 115-point packet).
      * @param[in] runtime_options ROS publication and optional debug settings.
      */
     Driver(
@@ -260,17 +240,17 @@ public:
     );
 
     /**
-     * Polling function for the one packet from the LiDar.
+     * Receive and publish one packet.
      */
     void poll();
 
     /**
-     * Polling function for the full revolution from the LiDar.
+     * Receive and publish one complete revolution.
      */
     void poll_full();
 
     /**
-     * Getter for the network parameters of the LiDar device.
+     * Getter for the network parameters of the LiDAR device.
      */
     std::pair<std::string, unsigned> get_network_params();
 };
