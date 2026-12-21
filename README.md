@@ -25,7 +25,31 @@ catkin_make install
 source install/setup.bash
 ```
 
-## Get the first scan
+## Try the demo without hardware
+
+With RViz installed (`ros-noetic-rviz` on Ubuntu), run the demo in the same terminal.
+
+```bash
+roslaunch mech_lidar_driver demo.launch
+```
+
+The [sample PCAP](src/mech_lidar_driver/samples/room_corridor.pcap) simulates a 30-second drive through
+a furnished room and corridor. It loops at 10 Hz with 2,300 points per scan.
+The generator adds Gaussian range noise with a standard deviation of 10 mm
+and simulates intensity. RViz shows `/scan` in the `laser` frame on a 1 m grid.
+The demo publishes no odometry or map.
+
+In Docker or on a machine without a display, run the same replay without RViz.
+
+```bash
+roslaunch mech_lidar_driver demo.launch rviz:=false
+```
+
+Press Ctrl+C to stop playback before starting the live driver. To regenerate
+the sample, run `python3 tools/generate_demo_pcap.py` from the repository root
+and rebuild the package.
+
+## Connect a LiDAR
 
 1. Check the LiDAR address and connect the host on the same subnet. The example uses
    `192.168.0.120` for the LiDAR and `192.168.0.1` for the host.
@@ -55,16 +79,17 @@ device. The defaults of 0 and 100 m are software settings.
 
 ## Test without hardware
 
-Run the tests and the local UDP publisher/subscriber check after building.
+Run the unit tests and check both UDP loopback and PCAP replay after building.
 
 ```bash
 catkin_make run_tests
 catkin_test_results --verbose
 source install/setup.bash
 bash src/mech_lidar_driver/test/udp_smoke.sh
+bash src/mech_lidar_driver/test/pcap_smoke.sh
 ```
 
-To replay a recording, supply the absolute path to the capture.
+To replay your own recording, supply the absolute path to the capture.
 
 ```bash
 roslaunch mech_lidar_driver pcap.launch pcap_path:=/data/lidar.pcap

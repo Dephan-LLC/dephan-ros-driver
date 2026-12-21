@@ -1,0 +1,16 @@
+<launch>
+  <arg name="rviz" default="true" doc="Open RViz alongside the sample replay" />
+
+  <include file="$(find mech_lidar_driver)/launch/pcap.launch">
+    <arg name="pcap_path" value="$(find mech_lidar_driver)/samples/room_corridor.pcap" />
+    <arg name="frame_id" value="laser" />
+    <arg name="scan_topic" value="/scan" />
+    <arg name="pointcloud_topic" value="/points" />
+  </include>
+
+  <!-- Give RViz a connected TF tree without claiming an odometry estimate. -->
+  <node if="$(arg rviz)" pkg="tf2_ros" type="static_transform_publisher"
+        name="demo_laser_mount" args="0 0 0 0 0 0 demo_base laser" />
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz" required="true"
+        args="-d &quot;$(find mech_lidar_driver)/rviz/demo.rviz&quot;" />
+</launch>

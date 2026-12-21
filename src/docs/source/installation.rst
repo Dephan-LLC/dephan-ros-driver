@@ -27,11 +27,53 @@ source directory, then run the dependency and build steps from the workspace
 root. The system libraries are ``libtins-dev`` and ``nlohmann-json3-dev``.
 A :doc:`Docker image <docker>` is also available for building from source.
 
+.. _demo-replay:
+
+Try the demo without hardware
+-----------------------------
+
+After building, start the demo in the same terminal. The graphical view
+requires RViz, included in ROS Desktop. On Ubuntu you can also install
+it separately with ``sudo apt install ros-noetic-rviz``.
+
+.. code-block:: bash
+
+    roslaunch mech_lidar_driver demo.launch
+
+The simulated LiDAR travels through a furnished room, follows the corridor
+and returns through a second doorway. The 30-second recording loops at
+10 Hz with 2,300 points per scan. Range noise is Gaussian with a standard
+deviation of 10 mm. The generator simulates intensity from surface material,
+distance and angle of incidence.
+
+RViz shows ``/scan`` from above on a 1 m grid. The view stays in the
+``laser`` frame, so the walls appear to move around the sensor.
+The demo publishes no odometry or map. To inspect the point cloud,
+disable **LaserScan** and enable **PointCloud2** in the Displays panel.
+
+In Docker or on a host without a display, start the demo without RViz.
+
+.. code-block:: bash
+
+    roslaunch mech_lidar_driver demo.launch rviz:=false
+
+Press Ctrl+C to stop playback before starting the live driver.
+
+The source file is ``src/mech_lidar_driver/samples/room_corridor.pcap``.
+To regenerate it, run the following command at the repository root and
+rebuild the package to update the installed copy.
+
+.. code-block:: bash
+
+    python3 tools/generate_demo_pcap.py
+
 Verify without a device
 -----------------------
 
-Run the following commands at the root of the checkout. The smoke test uses
-synthetic packets on the loopback interface.
+From the repository root, run the unit tests and both integration checks.
+The first check sends synthetic UDP packets over loopback. The second
+replays the sample without RViz and checks for changing scans, matching
+point clouds and streaming diagnostics.
 
 .. code-block:: bash
 
@@ -39,6 +81,7 @@ synthetic packets on the loopback interface.
     catkin_test_results --verbose
     source install/setup.bash
     bash src/mech_lidar_driver/test/udp_smoke.sh
+    bash src/mech_lidar_driver/test/pcap_smoke.sh
 
 Connect a LiDAR
 ---------------

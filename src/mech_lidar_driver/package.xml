@@ -19,6 +19,7 @@
   <depend>std_msgs</depend>
   <depend>visualization_msgs</depend>
   <exec_depend>roslaunch</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
 
   <test_depend>gtest</test_depend>
   <test_depend>rosbash</test_depend>

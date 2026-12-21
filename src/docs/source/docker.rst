@@ -10,13 +10,25 @@ UDP port 50007 to the same port inside the container.
     docker compose -f docker/compose.yml build ros1-noetic
     docker compose -f docker/compose.yml run --rm --service-ports ros1-noetic
 
-Inside the container, build the node and start the receiver.
+Inside the container, build the package and source the workspace.
 
 .. code-block:: bash
 
     source /opt/ros/noetic/setup.bash
     catkin_make install
     source install/setup.bash
+
+Play the :ref:`sample recording <demo-replay>` without RViz or a physical
+LiDAR. Press Ctrl+C to stop playback.
+
+.. code-block:: bash
+
+    roslaunch mech_lidar_driver demo.launch rviz:=false
+
+For live scans, start the receiver with the LiDAR's source address.
+
+.. code-block:: bash
+
     roslaunch mech_lidar_driver udp.launch source_ip:=192.168.0.120
 
 Use a separate checkout for container builds to avoid mixing host and container

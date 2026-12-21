@@ -32,4 +32,5 @@ jobs:
               source install/setup.bash
               test "$(rospack find mech_lidar_driver)" = "$PWD/install/share/mech_lidar_driver"
               bash src/mech_lidar_driver/test/udp_smoke.sh
+              bash src/mech_lidar_driver/test/pcap_smoke.sh
             '
