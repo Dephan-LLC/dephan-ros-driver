@@ -100,11 +100,19 @@ UDP port 50007 to the same port inside the container.</p>
 docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker/compose.yml<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--service-ports<span class="w"> </span>ros2-jazzy
 </pre></div>
 </div>
-<p>Inside the container, build the node and start the receiver.</p>
+<p>Inside the container, build the package and source the workspace.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>/opt/ros/jazzy/setup.bash
 colcon<span class="w"> </span>build
 <span class="nb">source</span><span class="w"> </span>install/setup.bash
-ros2<span class="w"> </span>launch<span class="w"> </span>mech_lidar_driver<span class="w"> </span>udp.launch.py<span class="w"> </span>source_ip:<span class="o">=</span><span class="m">192</span>.168.0.120
+</pre></div>
+</div>
+<p>Play the <a class="reference internal" href="installation.html#demo-replay"><span class="std std-ref">sample recording</span></a> without RViz2 or a physical
+LiDAR. Press Ctrl+C to stop playback.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>mech_lidar_driver<span class="w"> </span>demo.launch.py<span class="w"> </span>rviz:<span class="o">=</span><span class="nb">false</span>
+</pre></div>
+</div>
+<p>For live scans, start the receiver with the LiDAR’s source address.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>mech_lidar_driver<span class="w"> </span>udp.launch.py<span class="w"> </span>source_ip:<span class="o">=</span><span class="m">192</span>.168.0.120
 </pre></div>
 </div>
 <p>Use a separate checkout for container builds to avoid mixing host and container

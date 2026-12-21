@@ -102,7 +102,8 @@
 <h1>Configure the LiDAR node<a class="headerlink" href="#configure-the-lidar-node" title="Link to this heading"></a></h1>
 <section id="input-and-output">
 <h2>Input and output<a class="headerlink" href="#input-and-output" title="Link to this heading"></a></h2>
-<p>Use <code class="docutils literal notranslate"><span class="pre">udp.launch.py</span></code> for live packets. For offline playback use
+<p>See <a class="reference internal" href="installation.html#demo-replay"><span class="std std-ref">Try the demo without hardware</span></a> to try the included PCAP. Use <code class="docutils literal notranslate"><span class="pre">udp.launch.py</span></code>
+for live packets. For your own recording, use
 <code class="docutils literal notranslate"><span class="pre">pcap.launch.py</span></code> with the absolute path to the capture. The
 recording loops at the end. Use a capture of one LiDAR per file. A file
 without any complete scans in the selected mode produces an error. For
@@ -110,8 +111,9 @@ partial revolutions, use the SINGLE mode described below.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>mech_lidar_driver<span class="w"> </span>pcap.launch.py<span class="w"> </span>pcap_path:<span class="o">=</span>/data/lidar.pcap
 </pre></div>
 </div>
-<p>The node publishes relative topic names. Without a namespace they resolve to
-the following topics.</p>
+<p>The UDP and PCAP launch files use relative topic names by default. Without
+a namespace they resolve to the following topics. The demo explicitly uses
+<code class="docutils literal notranslate"><span class="pre">/scan</span></code> and <code class="docutils literal notranslate"><span class="pre">/points</span></code>.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 23.0%" />

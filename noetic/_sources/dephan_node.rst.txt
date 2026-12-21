@@ -4,7 +4,8 @@ Configure the LiDAR node
 Input and output
 ----------------
 
-Use ``udp.launch`` for live packets. For offline playback use
+See :ref:`demo-replay` to try the included PCAP. Use ``udp.launch``
+for live packets. For your own recording, use
 ``pcap.launch`` with the absolute path to the capture. The
 recording loops at the end. Use a capture of one LiDAR per file. A file
 without any complete scans in the selected mode produces an error. For
@@ -14,8 +15,9 @@ partial revolutions, use the SINGLE mode described below.
 
     roslaunch mech_lidar_driver pcap.launch pcap_path:=/data/lidar.pcap
 
-The node publishes relative topic names. Without a namespace they resolve to
-the following topics.
+The UDP and PCAP launch files use relative topic names by default. Without
+a namespace they resolve to the following topics. The demo explicitly uses
+``/scan`` and ``/points``.
 
 .. list-table::
    :header-rows: 1
