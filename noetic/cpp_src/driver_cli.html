@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Driver CLI &mdash; Dephan ROS driver 0.1.0 documentation</title>
+  <title>Driver CLI &mdash; DEPHAN LiDAR driver 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -22,8 +22,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Driver runtime" href="driver_runtime.html" />
-    <link rel="prev" title="Class HttpClient" href="http_client.html" /> 
+    <link rel="next" title="Driver Configuration" href="driver_config.html" />
+    <link rel="prev" title="LiDAR HTTP API CLI" href="../http_api.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -35,7 +35,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            Dephan ROS driver
+            DEPHAN LiDAR driver
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -45,27 +45,52 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../docker.html">Docker</a></li>
-</ul>
+              <p class="caption" role="heading"><span class="caption-text">Integration</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../dephan_node.html">DEPHAN ROS node howto</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Install the driver for ROS 1 Noetic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dephan_node.html">Configure the LiDAR node</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../docker.html">Docker for ROS 1 Noetic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../http_api.html">LiDAR HTTP API CLI</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<p class="caption" role="heading"><span class="caption-text">C++ reference</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="ros_driver.html">Class Driver</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reciever_socket.html">Class receiver_socket</a></li>
-<li class="toctree-l1"><a class="reference internal" href="http_client.html">Class HttpClient</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Driver CLI</a></li>
-<li class="toctree-l1"><a class="reference internal" href="driver_runtime.html">Driver runtime</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Driver CLI</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#command-types-and-options">Command types and options</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros15HttpCommandTypeE"><code class="docutils literal notranslate"><span class="pre">HttpCommandType</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros15HttpCommandType4NoneE"><code class="docutils literal notranslate"><span class="pre">None</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros15HttpCommandType3GetE"><code class="docutils literal notranslate"><span class="pre">Get</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros15HttpCommandType4PostE"><code class="docutils literal notranslate"><span class="pre">Post</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros15HttpCommandType9SetConfigE"><code class="docutils literal notranslate"><span class="pre">SetConfig</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros15HttpCommandType8DownloadE"><code class="docutils literal notranslate"><span class="pre">Download</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros15HttpCommandType6StreamE"><code class="docutils literal notranslate"><span class="pre">Stream</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE"><code class="docutils literal notranslate"><span class="pre">dephan_ros::CliOptions</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptions9http_hostE"><code class="docutils literal notranslate"><span class="pre">http_host</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#functions">Functions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros9parse_cliERKNSt6vectorINSt6stringEEE"><code class="docutils literal notranslate"><span class="pre">parse_cli()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros16has_http_commandERK10CliOptions"><code class="docutils literal notranslate"><span class="pre">has_http_command()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros14print_cli_helpERNSt7ostreamERKNSt6stringE"><code class="docutils literal notranslate"><span class="pre">print_cli_help()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros25load_driver_configurationERK10CliOptionsRNSt7ostreamE"><code class="docutils literal notranslate"><span class="pre">load_driver_configuration()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros16run_http_commandERK10CliOptionsRNSt7ostreamE"><code class="docutils literal notranslate"><span class="pre">run_http_command()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="driver_config.html">Driver Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="driver_diagnostics.html">Driver diagnostics helpers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="driver_runtime.html">Driver runtime</a></li>
 <li class="toctree-l1"><a class="reference internal" href="full_scan_assembler.html">Class FullScanAssembler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="safety_zone_markers.html">Safety zone marker helpers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="http_client.html">Class HttpClient</a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_handler_mech.html">Class pkt_hdl_Mech</a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_raw.html">Struct packet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="receiver_socket.html">Class receiver_socket</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ros_driver.html">Class Driver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="safety_zone_markers.html">Safety zone marker helpers</a></li>
 </ul>
 
         </div>
@@ -74,7 +99,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">Dephan ROS driver</a>
+          <a href="../index.html">DEPHAN LiDAR driver</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -101,37 +126,37 @@
 <h2>Command types and options<a class="headerlink" href="#command-types-and-options" title="Link to this heading"></a></h2>
 <dl class="cpp enum-class">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros15HttpCommandTypeE">
-<span id="_CPPv3N10dephan_ros15HttpCommandTypeE"></span><span id="_CPPv2N10dephan_ros15HttpCommandTypeE"></span><span class="target" id="driver__cli_8hpp_1a0e1b075751873a58786adca45d523d28"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">HttpCommandType</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandTypeE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros15HttpCommandTypeE"></span><span id="_CPPv2N10dephan_ros15HttpCommandTypeE"></span><span class="target" id="namespacedephan__ros_1a0e1b075751873a58786adca45d523d28"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">HttpCommandType</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandTypeE" title="Link to this definition"></a><br /></dt>
 <dd><p>HTTP operation selected on the command line. </p>
 <p><em>Values:</em></p>
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros15HttpCommandType4NoneE">
-<span id="_CPPv3N10dephan_ros15HttpCommandType4NoneE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType4NoneE"></span><span class="target" id="driver__cli_8hpp_1a0e1b075751873a58786adca45d523d28a6adf97f83acf6453d4a6a4b1070f3754"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">None</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType4NoneE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros15HttpCommandType4NoneE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType4NoneE"></span><span class="target" id="namespacedephan__ros_1a0e1b075751873a58786adca45d523d28a6adf97f83acf6453d4a6a4b1070f3754"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">None</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType4NoneE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros15HttpCommandType3GetE">
-<span id="_CPPv3N10dephan_ros15HttpCommandType3GetE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType3GetE"></span><span class="target" id="driver__cli_8hpp_1a0e1b075751873a58786adca45d523d28ac55582518cba2c464f29f5bae1c68def"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Get</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType3GetE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros15HttpCommandType3GetE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType3GetE"></span><span class="target" id="namespacedephan__ros_1a0e1b075751873a58786adca45d523d28ac55582518cba2c464f29f5bae1c68def"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Get</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType3GetE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros15HttpCommandType4PostE">
-<span id="_CPPv3N10dephan_ros15HttpCommandType4PostE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType4PostE"></span><span class="target" id="driver__cli_8hpp_1a0e1b075751873a58786adca45d523d28a03d947a2158373c3b9d74325850cb8b9"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Post</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType4PostE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros15HttpCommandType4PostE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType4PostE"></span><span class="target" id="namespacedephan__ros_1a0e1b075751873a58786adca45d523d28a03d947a2158373c3b9d74325850cb8b9"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Post</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType4PostE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros15HttpCommandType9SetConfigE">
-<span id="_CPPv3N10dephan_ros15HttpCommandType9SetConfigE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType9SetConfigE"></span><span class="target" id="driver__cli_8hpp_1a0e1b075751873a58786adca45d523d28a40c0308f9923fd5a8726b54cc8ba3137"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetConfig</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType9SetConfigE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros15HttpCommandType9SetConfigE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType9SetConfigE"></span><span class="target" id="namespacedephan__ros_1a0e1b075751873a58786adca45d523d28a40c0308f9923fd5a8726b54cc8ba3137"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SetConfig</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType9SetConfigE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros15HttpCommandType8DownloadE">
-<span id="_CPPv3N10dephan_ros15HttpCommandType8DownloadE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType8DownloadE"></span><span class="target" id="driver__cli_8hpp_1a0e1b075751873a58786adca45d523d28a801ab24683a4a8c433c6eb40c48bcd9d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Download</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType8DownloadE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros15HttpCommandType8DownloadE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType8DownloadE"></span><span class="target" id="namespacedephan__ros_1a0e1b075751873a58786adca45d523d28a801ab24683a4a8c433c6eb40c48bcd9d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Download</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType8DownloadE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros15HttpCommandType6StreamE">
-<span id="_CPPv3N10dephan_ros15HttpCommandType6StreamE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType6StreamE"></span><span class="target" id="driver__cli_8hpp_1a0e1b075751873a58786adca45d523d28aeae835e83c0494a376229f254f7d3392"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Stream</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType6StreamE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros15HttpCommandType6StreamE"></span><span id="_CPPv2N10dephan_ros15HttpCommandType6StreamE"></span><span class="target" id="namespacedephan__ros_1a0e1b075751873a58786adca45d523d28aeae835e83c0494a376229f254f7d3392"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Stream</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros15HttpCommandType6StreamE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -140,6 +165,15 @@
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros10CliOptionsE">
 <span id="_CPPv3N10dephan_ros10CliOptionsE"></span><span id="_CPPv2N10dephan_ros10CliOptionsE"></span><span id="dephan_ros::CliOptions"></span><span class="target" id="structdephan__ros_1_1CliOptions"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CliOptions</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros10CliOptionsE" title="Link to this definition"></a><br /></dt>
 <dd><p>Parsed command-line options, independent from ROS initialization. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros10CliOptions9http_hostE">
+<span id="_CPPv3N10dephan_ros10CliOptions9http_hostE"></span><span id="_CPPv2N10dephan_ros10CliOptions9http_hostE"></span><span id="dephan_ros::CliOptions::http_host__ss"></span><span class="target" id="structdephan__ros_1_1CliOptions_1a6ffd1bfb1fe250806a8bd7e7b922f32f"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">http_host</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros10CliOptions9http_hostE" title="Link to this definition"></a><br /></dt>
+<dd><p>Resolved by parse_cli for HTTP commands only. </p>
+</dd></dl>
+
+</div>
 </dd></dl>
 
 </section>
@@ -147,31 +181,31 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros9parse_cliERKNSt6vectorINSt6stringEEE">
-<span id="_CPPv3N10dephan_ros9parse_cliERKNSt6vectorINSt6stringEEE"></span><span id="_CPPv2N10dephan_ros9parse_cliERKNSt6vectorINSt6stringEEE"></span><span id="dephan_ros::parse_cli__std::vector:ss:CR"></span><span class="target" id="driver__cli_8hpp_1ae728f8a46bc7886265c366d07e7da270"></span><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE" title="dephan_ros::CliOptions"><span class="n"><span class="pre">CliOptions</span></span></a><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">parse_cli</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">arguments</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros9parse_cliERKNSt6vectorINSt6stringEEE" title="Link to this definition"></a><br /></dt>
-<dd><p>Parse driver arguments while ignoring ROS remapping arguments. </p>
+<span id="_CPPv3N10dephan_ros9parse_cliERKNSt6vectorINSt6stringEEE"></span><span id="_CPPv2N10dephan_ros9parse_cliERKNSt6vectorINSt6stringEEE"></span><span id="dephan_ros::parse_cli__std::vector:ss:CR"></span><span class="target" id="namespacedephan__ros_1ae728f8a46bc7886265c366d07e7da270"></span><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE" title="dephan_ros::CliOptions"><span class="n"><span class="pre">CliOptions</span></span></a><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">parse_cli</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">arguments</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros9parse_cliERKNSt6vectorINSt6stringEEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Parse driver arguments and resolve an optional HTTP command target. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros16has_http_commandERK10CliOptions">
-<span id="_CPPv3N10dephan_ros16has_http_commandERK10CliOptions"></span><span id="_CPPv2N10dephan_ros16has_http_commandERK10CliOptions"></span><span id="dephan_ros::has_http_command__CliOptionsCR"></span><span class="target" id="driver__cli_8hpp_1acf74f056348b8c24beff8d31592e0fda"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">has_http_command</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE" title="dephan_ros::CliOptions"><span class="n"><span class="pre">CliOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros16has_http_commandERK10CliOptions" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros16has_http_commandERK10CliOptions"></span><span id="_CPPv2N10dephan_ros16has_http_commandERK10CliOptions"></span><span id="dephan_ros::has_http_command__CliOptionsCR"></span><span class="target" id="namespacedephan__ros_1acf74f056348b8c24beff8d31592e0fda"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">has_http_command</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE" title="dephan_ros::CliOptions"><span class="n"><span class="pre">CliOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">options</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros16has_http_commandERK10CliOptions" title="Link to this definition"></a><br /></dt>
 <dd><p>Return true when a one-shot LiDAR HTTP command was selected. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros14print_cli_helpERNSt7ostreamERKNSt6stringE">
-<span id="_CPPv3N10dephan_ros14print_cli_helpERNSt7ostreamERKNSt6stringE"></span><span id="_CPPv2N10dephan_ros14print_cli_helpERNSt7ostreamERKNSt6stringE"></span><span id="dephan_ros::print_cli_help__osR.ssCR"></span><span class="target" id="driver__cli_8hpp_1a2c32831814e1e17d0a1f8f04da15cf04"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">print_cli_help</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">ostream</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">output</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ros_command</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros14print_cli_helpERNSt7ostreamERKNSt6stringE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros14print_cli_helpERNSt7ostreamERKNSt6stringE"></span><span id="_CPPv2N10dephan_ros14print_cli_helpERNSt7ostreamERKNSt6stringE"></span><span id="dephan_ros::print_cli_help__osR.ssCR"></span><span class="target" id="namespacedephan__ros_1a2c32831814e1e17d0a1f8f04da15cf04"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">print_cli_help</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">ostream</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">output</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ros_command</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros14print_cli_helpERNSt7ostreamERKNSt6stringE" title="Link to this definition"></a><br /></dt>
 <dd><p>Print driver and HTTP command help. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros25load_driver_configurationERK10CliOptionsRNSt7ostreamE">
-<span id="_CPPv3N10dephan_ros25load_driver_configurationERK10CliOptionsRNSt7ostreamE"></span><span id="_CPPv2N10dephan_ros25load_driver_configurationERK10CliOptionsRNSt7ostreamE"></span><span id="dephan_ros::load_driver_configuration__CliOptionsCR.osR"></span><span class="target" id="driver__cli_8hpp_1aab23d95a8a4fe521d8761a7893b69f41"></span><span class="n"><span class="pre">nlohmann</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">json</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">load_driver_configuration</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE" title="dephan_ros::CliOptions"><span class="n"><span class="pre">CliOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">options</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">ostream</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">output</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros25load_driver_configurationERK10CliOptionsRNSt7ostreamE" title="Link to this definition"></a><br /></dt>
-<dd><p>Load the configured JSON file, or the legacy default when omitted. </p>
+<span id="_CPPv3N10dephan_ros25load_driver_configurationERK10CliOptionsRNSt7ostreamE"></span><span id="_CPPv2N10dephan_ros25load_driver_configurationERK10CliOptionsRNSt7ostreamE"></span><span id="dephan_ros::load_driver_configuration__CliOptionsCR.osR"></span><span class="target" id="namespacedephan__ros_1aab23d95a8a4fe521d8761a7893b69f41"></span><span class="n"><span class="pre">nlohmann</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">json</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">load_driver_configuration</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE" title="dephan_ros::CliOptions"><span class="n"><span class="pre">CliOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">options</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">ostream</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">output</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros25load_driver_configurationERK10CliOptionsRNSt7ostreamE" title="Link to this definition"></a><br /></dt>
+<dd><p>Load the configured JSON file or the built-in UDP defaults. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros16run_http_commandERK10CliOptionsRNSt7ostreamE">
-<span id="_CPPv3N10dephan_ros16run_http_commandERK10CliOptionsRNSt7ostreamE"></span><span id="_CPPv2N10dephan_ros16run_http_commandERK10CliOptionsRNSt7ostreamE"></span><span id="dephan_ros::run_http_command__CliOptionsCR.osR"></span><span class="target" id="driver__cli_8hpp_1a769bee33199c850637b5ee2e87fc23e1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">run_http_command</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE" title="dephan_ros::CliOptions"><span class="n"><span class="pre">CliOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">options</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">ostream</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">output</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros16run_http_commandERK10CliOptionsRNSt7ostreamE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros16run_http_commandERK10CliOptionsRNSt7ostreamE"></span><span id="_CPPv2N10dephan_ros16run_http_commandERK10CliOptionsRNSt7ostreamE"></span><span id="dephan_ros::run_http_command__CliOptionsCR.osR"></span><span class="target" id="namespacedephan__ros_1a769bee33199c850637b5ee2e87fc23e1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">run_http_command</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N10dephan_ros10CliOptionsE" title="dephan_ros::CliOptions"><span class="n"><span class="pre">CliOptions</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">options</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">ostream</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">output</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros16run_http_commandERK10CliOptionsRNSt7ostreamE" title="Link to this definition"></a><br /></dt>
 <dd><p>Execute one selected HTTP operation and return a process exit code. </p>
 </dd></dl>
 
@@ -182,14 +216,14 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="http_client.html" class="btn btn-neutral float-left" title="Class HttpClient" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="driver_runtime.html" class="btn btn-neutral float-right" title="Driver runtime" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="../http_api.html" class="btn btn-neutral float-left" title="LiDAR HTTP API CLI" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="driver_config.html" class="btn btn-neutral float-right" title="Driver Configuration" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024, Anton Ledrov.</p>
+    <p>&#169; Copyright 2024–2026, DEPHAN LLC.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
@@ -204,21 +238,17 @@
   </div>
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
-        Version: ROS:noetic
+        ROS 1 Noetic
         <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">
         <dl>
             <dt>Versions</dt>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/docs/index.html">docs</a></dd>
+            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/jazzy/index.html">ROS 2 Jazzy</a></dd>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html">ROS:noetic</a></dd>
+            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html">ROS 1 Noetic</a></dd>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/iron/index.html">ROS:iron</a></dd>
-            
-        </dl>
-        <br>
         </dl>
     </div>
 </div><script>

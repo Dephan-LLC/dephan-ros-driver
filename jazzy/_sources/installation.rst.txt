@@ -1,77 +1,69 @@
-==============================
-Dephan ROS driver installation
-==============================
+Install the driver for ROS 2 Jazzy
+==================================
 
+These instructions use Ubuntu 24.04 and the ``main`` branch.
+See `all installation guides <https://dephan-llc.github.io/dephan-ros-driver/>`_ for other versions.
 
-Supported platfrorms
---------------------
+Build the package
+-----------------
 
-This driver is developed and tested under the ``ROS:jazzy`` distribution.
+Install `ROS 2 Jazzy <https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html>`_ and its development tools, including
+``colcon``, ``rosdep`` and Git. Run ``sudo rosdep init`` once if
+you have never initialized rosdep on this machine. Open Bash and run the
+following commands in a directory where you want the new workspace.
 
+.. code-block:: bash
 
-Requirements
-------------
-
-1. Install `ROS:jazzy <https://docs.ros.org/en/jazzy/Installation.html>`_ packages.
-
-2. Install ``pcl`` and ``pcl-ros``: 
-
-.. code-block:: shell
-
-    sudo apt update
-
-    sudo apt install libpcl-dev ros-jazzy-pcl-conversions ros-jazzy-pcl-ros
-
-
-3. Install ``tins``:
-
-.. code-block:: shell
-
-    sudo apt install libtins-dev
-
-
-4. Install ``json``:
-
-.. code-block:: shell 
-
-    sudo apt install nlohmann-json3-dev 
-
-
-Docker alternative
-------------------
-
-The repository contains a Docker setup for repeatable ROS:jazzy builds:
-
-.. code-block:: shell
-
-    cd docker
-    docker compose build ros2-jazzy
-    docker compose run --rm ros2-jazzy
-
-See :doc:`Docker <docker>` for details.
-
-
-Building
---------
-
-To run and build driver please run the following commands:
-
-.. code-block:: shell 
-
-    cd ~ && git clone -b ros2 https://github.com/Dephan-LLC/dephan-ros-driver.git
-
+    source /opt/ros/jazzy/setup.bash
+    git clone --branch main https://github.com/Dephan-LLC/dephan-ros-driver.git
     cd dephan-ros-driver
-
-    rm -rf /tmp/dephan_ros2_ws
-    mkdir -p /tmp/dephan_ros2_ws/src
-    ln -s "$PWD/src/mech_lidar_driver" /tmp/dephan_ros2_ws/src/mech_lidar_driver
-
-    cd /tmp/dephan_ros2_ws
-
-    colcon build --symlink-install
-
+    rosdep update --rosdistro jazzy
+    rosdep install --from-paths src --ignore-src --rosdistro jazzy -y
+    colcon build
     source install/setup.bash
 
+In an existing workspace, place just ``src/mech_lidar_driver`` in the workspace
+source directory, then run the dependency and build steps from the workspace
+root. The system libraries are ``libtins-dev`` and ``nlohmann-json3-dev``.
+A :doc:`Docker image <docker>` is also available for building from source.
 
-Now you are ready to run the testing node. Please follow the :doc:`DEPHAN ROS node howto <dephan_node>` 
-to learn how to test and use the driver.
+Verify without a device
+-----------------------
+
+Run the following commands at the root of the checkout. The smoke test uses
+synthetic packets on the loopback interface.
+
+.. code-block:: bash
+
+    colcon test --return-code-on-test-failure
+    colcon test-result --verbose
+    source install/setup.bash
+    bash src/mech_lidar_driver/test/udp_smoke.sh
+
+Connect a LiDAR
+---------------
+
+#. Check that the host and the LiDAR have distinct IPv4 addresses on the same
+   subnet. The examples use host ``192.168.0.1`` and LiDAR ``192.168.0.120``.
+#. In the device web interface, set the UDP destination to the host address
+   and port ``50007``. Check that scanning is active and that the host firewall
+   accepts inbound UDP on that port.
+#. Launch the driver with the device's source address. This is a receive
+   filter. Starting the node does not change the LiDAR configuration.
+
+.. code-block:: bash
+
+    ros2 launch mech_lidar_driver udp.launch.py source_ip:=192.168.0.120 udp_port:=50007
+
+In another Bash terminal at the same workspace root, verify the live stream.
+
+.. code-block:: bash
+
+    source /opt/ros/jazzy/setup.bash
+    source install/setup.bash
+    ros2 topic echo --once /diagnostics
+    ros2 topic hz /scan
+
+Expect ``Streaming`` and one scan per revolution. In RViz select ``laser`` as the
+fixed frame, then display ``/scan`` or ``/points``. For mounting offsets and
+network troubleshooting, see :doc:`dephan_node`.

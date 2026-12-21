@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dephan ROS:noetic driver documentation &mdash; Dephan ROS driver 0.1.0 documentation</title>
+  <title>DEPHAN LiDAR driver for ROS 1 Noetic &mdash; DEPHAN LiDAR driver 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -22,7 +22,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Dephan ROS driver installation" href="installation.html" /> 
+    <link rel="next" title="Install the driver for ROS 1 Noetic" href="installation.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -34,7 +34,7 @@
           
           
           <a href="#" class="icon icon-home">
-            Dephan ROS driver
+            DEPHAN LiDAR driver
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -44,27 +44,26 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="docker.html">Docker</a></li>
-</ul>
+              <p class="caption" role="heading"><span class="caption-text">Integration</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="dephan_node.html">DEPHAN ROS node howto</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Install the driver for ROS 1 Noetic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dephan_node.html">Configure the LiDAR node</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docker.html">Docker for ROS 1 Noetic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="http_api.html">LiDAR HTTP API CLI</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<p class="caption" role="heading"><span class="caption-text">C++ reference</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="cpp_src/ros_driver.html">Class Driver</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cpp_src/reciever_socket.html">Class receiver_socket</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cpp_src/http_client.html">Class HttpClient</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_cli.html">Driver CLI</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_runtime.html">Driver runtime</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_config.html">Driver Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_diagnostics.html">Driver diagnostics helpers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_runtime.html">Driver runtime</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cpp_src/full_scan_assembler.html">Class FullScanAssembler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cpp_src/safety_zone_markers.html">Safety zone marker helpers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/http_client.html">Class HttpClient</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cpp_src/packet_handler_mech.html">Class pkt_hdl_Mech</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cpp_src/packet_raw.html">Struct packet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/receiver_socket.html">Class receiver_socket</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/ros_driver.html">Class Driver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/safety_zone_markers.html">Safety zone marker helpers</a></li>
 </ul>
 
         </div>
@@ -73,7 +72,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="#">Dephan ROS driver</a>
+          <a href="#">DEPHAN LiDAR driver</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -81,7 +80,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Dephan ROS:noetic driver documentation</li>
+      <li class="breadcrumb-item active">DEPHAN LiDAR driver for ROS 1 Noetic</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -91,74 +90,75 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="dephan-ros-noetic-driver-documentation">
-<h1>Dephan ROS:noetic driver documentation<a class="headerlink" href="#dephan-ros-noetic-driver-documentation" title="Link to this heading"></a></h1>
+  <section id="dephan-lidar-driver-for-ros-1-noetic">
+<h1>DEPHAN LiDAR driver for ROS 1 Noetic<a class="headerlink" href="#dephan-lidar-driver-for-ros-1-noetic" title="Link to this heading"></a></h1>
+<p>The driver receives M1 and M360 scan packets over UDP or reads them from a PCAP
+recording. Check the packet format for your firmware before connecting a robot.
+Each UDP payload contains a 16-byte header and 115 pairs of 32-bit distance and
+intensity values. A full scan contains 2,300 samples.</p>
+<p>Start with <a class="reference internal" href="installation.html"><span class="doc">Install the driver for ROS 1 Noetic</span></a>, then <a class="reference internal" href="dephan_node.html"><span class="doc">Configure the LiDAR node</span></a> to configure the
+coordinate frame, timing and topic names.</p>
 <div class="toctree-wrapper compound">
-</div>
-<div class="toctree-wrapper compound">
-</div>
-<div class="toctree-wrapper compound">
-</div>
-<div class="toctree-wrapper compound">
-</div>
-<section id="quick-start">
-<h2>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
-<p>To install all neccesary packages and setup driver please follow
-the <a class="reference internal" href="installation.html"><span class="doc">installation guide</span></a>.</p>
-</section>
-<section id="project-structure">
-<h2>Project structure<a class="headerlink" href="#project-structure" title="Link to this heading"></a></h2>
-<p>The purpose of this project is to provide convenient and easy-to-use ROS support for DEPHAN-LLC LiDars.</p>
-<p>There are some structural parts of the project:</p>
-<ol class="arabic simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">packet_raw.hpp</span></code> incapsulates all information about the raw packet recieved from the LiDar (or from the PCAP file);</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">packet_handler_mech.hpp</span></code> contais methods for handling raw packages recieved from the LiDar (or from the PCAP file);</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">driver_config.hpp</span></code> validates JSON configuration into typed runtime values;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">full_scan_assembler.hpp</span></code> collects packets with one revolution counter and rejects incomplete revolutions;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">reciever_socket.hpp</span></code> contains methods for connecting and polling the LiDar device;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ros_driver.hpp</span></code> contains methods for ROS operation;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">http_client.hpp</span></code> contains a minimal HTTP client used by LiDAR web API CLI commands;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">driver_cli.hpp</span></code> parses one-shot HTTP and driver command-line options;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">driver_runtime.hpp</span></code> owns ROS initialization, parameters and the spin lifecycle;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">driver_diagnostics.hpp</span></code> selects stable hardware identifiers for ROS diagnostics;</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">safety_zone_markers.hpp</span></code> converts Safety Zones API responses into RViz markers.</p></li>
-</ol>
-<p>Also, you can test your driver installation (as described in the <a class="reference internal" href="installation.html"><span class="doc">installation guide</span></a>) by running the
-testing ROS node <code class="docutils literal notranslate"><span class="pre">dephan_node.cpp</span></code>.</p>
-</section>
-<section id="dephan-ros-node-usage">
-<h2>DEPHAN ROS node usage<a class="headerlink" href="#dephan-ros-node-usage" title="Link to this heading"></a></h2>
-<p>Fot testing and using driver you should setup and run ROS node wich will process LiDar data and translate it to the ROS topic.
-To get information how to setup and use DEPHAN ROS node please follow the <a class="reference internal" href="dephan_node.html"><span class="doc">DEPHAN ROS node howto</span></a>.</p>
-</section>
-<section id="lidar-http-api-usage">
-<h2>LiDAR HTTP API usage<a class="headerlink" href="#lidar-http-api-usage" title="Link to this heading"></a></h2>
-<p>The same executable can also be used as a command-line client for the LiDAR HTTP API.
-HTTP commands return after the request is completed and do not start UDP/PCAP polling.
-See <a class="reference internal" href="http_api.html"><span class="doc">LiDAR HTTP API CLI</span></a> for configuration, status, firmware, log and Safety zones commands.</p>
-</section>
-<section id="quick-links">
-<h2>Quick links<a class="headerlink" href="#quick-links" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><a class="reference internal" href="installation.html"><span class="doc">Installation</span></a></p></li>
-<li><p><a class="reference internal" href="docker.html"><span class="doc">Docker</span></a></p></li>
-<li><p><a class="reference internal" href="dephan_node.html"><span class="doc">DEPHAN ROS node</span></a></p></li>
-<li><p><a class="reference internal" href="http_api.html"><span class="doc">LiDAR HTTP API CLI</span></a></p></li>
+<p class="caption" role="heading"><span class="caption-text">Integration</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Install the driver for ROS 1 Noetic</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#build-the-package">Build the package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#verify-without-a-device">Verify without a device</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#connect-a-lidar">Connect a LiDAR</a></li>
 </ul>
-</section>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="dephan_node.html">Configure the LiDAR node</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="dephan_node.html#input-and-output">Input and output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dephan_node.html#geometry-and-time">Geometry and time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dephan_node.html#json-configuration">JSON configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dephan_node.html#multiple-lidars">Multiple LiDARs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dephan_node.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="docker.html">Docker for ROS 1 Noetic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="http_api.html">LiDAR HTTP API CLI</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="http_api.html#connection-options">Connection options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http_api.html#read-commands">Read commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http_api.html#configuration-writes">Configuration writes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http_api.html#service-commands">Service commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http_api.html#safety-zones">Safety zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http_api.html#log-events">Log events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http_api.html#contamination-analysis">Contamination analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="http_api.html#exit-status-and-output">Exit status and output</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">C++ reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_cli.html">Driver CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_config.html">Driver Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_diagnostics.html">Driver diagnostics helpers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/driver_runtime.html">Driver runtime</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/full_scan_assembler.html">Class FullScanAssembler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/http_client.html">Class HttpClient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/packet_handler_mech.html">Class pkt_hdl_Mech</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/packet_raw.html">Struct packet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/receiver_socket.html">Class receiver_socket</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/ros_driver.html">Class Driver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cpp_src/safety_zone_markers.html">Safety zone marker helpers</a></li>
+</ul>
+</div>
+<p>For another ROS distribution, see the <a class="reference external" href="https://dephan-llc.github.io/dephan-ros-driver/">installation guide</a>.</p>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="installation.html" class="btn btn-neutral float-right" title="Dephan ROS driver installation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="installation.html" class="btn btn-neutral float-right" title="Install the driver for ROS 1 Noetic" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024, Anton Ledrov.</p>
+    <p>&#169; Copyright 2024–2026, DEPHAN LLC.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
@@ -173,21 +173,17 @@ See <a class="reference internal" href="http_api.html"><span class="doc">LiDAR H
   </div>
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
-        Version: ROS:noetic
+        ROS 1 Noetic
         <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">
         <dl>
             <dt>Versions</dt>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/docs/index.html">docs</a></dd>
+            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/jazzy/index.html">ROS 2 Jazzy</a></dd>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html">ROS:noetic</a></dd>
+            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html">ROS 1 Noetic</a></dd>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/iron/index.html">ROS:iron</a></dd>
-            
-        </dl>
-        <br>
         </dl>
     </div>
 </div><script>

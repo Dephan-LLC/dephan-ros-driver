@@ -1,0 +1,10 @@
+Class receiver_socket
+=====================
+
+- Defined in ``mech_lidar_driver/include/receiver_socket.hpp``
+
+Class Documentation
+-------------------
+
+.. doxygenclass:: dephan_ros::receiver_socket
+    :members:

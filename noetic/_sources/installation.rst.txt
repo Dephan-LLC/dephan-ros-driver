@@ -1,71 +1,69 @@
-==============================
-Dephan ROS driver installation
-==============================
+Install the driver for ROS 1 Noetic
+===================================
 
+These instructions use Ubuntu 20.04 and the ``ros1`` branch.
+See `all installation guides <https://dephan-llc.github.io/dephan-ros-driver/>`_ for other versions.
 
-Supported platfrorms
---------------------
+Build the package
+-----------------
 
-This driver was developed and tested under the ``ROS:noetic`` distribution for ``Ubuntu``. 
+Install `ROS 1 Noetic <https://wiki.ros.org/noetic/Installation/Ubuntu>`_ and its development tools, including
+``catkin_make``, ``rosdep`` and Git. Run ``sudo rosdep init`` once if
+you have never initialized rosdep on this machine. Open Bash and run the
+following commands in a directory where you want the new workspace.
 
+.. code-block:: bash
 
-Requirements
-------------
+    source /opt/ros/noetic/setup.bash
+    git clone --branch ros1 https://github.com/Dephan-LLC/dephan-ros-driver.git
+    cd dephan-ros-driver
+    rosdep update --rosdistro noetic --include-eol-distros
+    rosdep install --from-paths src --ignore-src --rosdistro noetic -y
+    catkin_make install
+    source install/setup.bash
 
-1. Install `ROS:noetic <http://wiki.ros.org/noetic/Installation/Ubuntu>`_ packages.
+In an existing workspace, place just ``src/mech_lidar_driver`` in the workspace
+source directory, then run the dependency and build steps from the workspace
+root. The system libraries are ``libtins-dev`` and ``nlohmann-json3-dev``.
+A :doc:`Docker image <docker>` is also available for building from source.
 
-2. Install ``pcl`` and ``pcl-ros``: 
+Verify without a device
+-----------------------
 
-.. code-block:: shell
+Run the following commands at the root of the checkout. The smoke test uses
+synthetic packets on the loopback interface.
 
-    sudo apt update
+.. code-block:: bash
 
-    sudo apt install libpcl-dev ros-noetic-pcl-conversions ros-noetic-pcl-ros
+    catkin_make run_tests
+    catkin_test_results --verbose
+    source install/setup.bash
+    bash src/mech_lidar_driver/test/udp_smoke.sh
 
+Connect a LiDAR
+---------------
 
-3. Install ``tins``:
+#. Check that the host and the LiDAR have distinct IPv4 addresses on the same
+   subnet. The examples use host ``192.168.0.1`` and LiDAR ``192.168.0.120``.
+#. In the device web interface, set the UDP destination to the host address
+   and port ``50007``. Check that scanning is active and that the host firewall
+   accepts inbound UDP on that port.
+#. Launch the driver with the device's source address. This is a receive
+   filter. Starting the node does not change the LiDAR configuration.
 
-.. code-block:: shell
+.. code-block:: bash
 
-    sudo apt install libtins-dev
+    roslaunch mech_lidar_driver udp.launch source_ip:=192.168.0.120 udp_port:=50007
 
+In another Bash terminal at the same workspace root, verify the live stream.
 
-4. Install ``json``:
+.. code-block:: bash
 
-.. code-block:: shell 
+    source /opt/ros/noetic/setup.bash
+    source install/setup.bash
+    rostopic echo -n 1 /diagnostics
+    rostopic hz /scan
 
-    sudo apt install nlohmann-json3-dev 
-
-
-Docker alternative
-------------------
-
-The repository contains a Docker setup for repeatable ROS:noetic builds:
-
-.. code-block:: shell
-
-    cd docker
-    docker compose build ros1-noetic
-    docker compose run --rm --service-ports ros1-noetic
-
-See :doc:`Docker <docker>` for details and Windows Docker Desktop notes.
-
-
-Building
---------
-
-To run and build driver please run the following commands:
-
-.. code-block:: shell 
-
-    cd ~ && git clone -b ros1 https://github.com/Dephan-LLC/dephan-ros-driver.git
-
-    cd dephan-ros-driver 
-
-    catkin_make 
-
-    source devel/setup.bash
-
-
-Now you are ready to run the testing node. Please follow the :doc:`DEPHAN ROS node howto <dephan_node>` 
-to learn how to test and use the driver.
+Expect ``Streaming`` and one scan per revolution. In RViz select ``laser`` as the
+fixed frame, then display ``/scan`` or ``/points``. For mounting offsets and
+network troubleshooting, see :doc:`dephan_node`.

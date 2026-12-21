@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Driver Configuration &mdash; Dephan ROS driver 0.1.0 documentation</title>
+  <title>Driver Configuration &mdash; DEPHAN LiDAR driver 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -23,7 +23,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Driver diagnostics helpers" href="driver_diagnostics.html" />
-    <link rel="prev" title="Driver runtime" href="driver_runtime.html" /> 
+    <link rel="prev" title="Driver CLI" href="driver_cli.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -35,7 +35,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            Dephan ROS driver
+            DEPHAN LiDAR driver
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -45,27 +45,46 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../docker.html">Docker</a></li>
-</ul>
+              <p class="caption" role="heading"><span class="caption-text">Integration</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../dephan_node.html">DEPHAN ROS node howto</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Install the driver for ROS 1 Noetic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dephan_node.html">Configure the LiDAR node</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../docker.html">Docker for ROS 1 Noetic</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../http_api.html">LiDAR HTTP API CLI</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<p class="caption" role="heading"><span class="caption-text">C++ reference</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="ros_driver.html">Class Driver</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reciever_socket.html">Class receiver_socket</a></li>
-<li class="toctree-l1"><a class="reference internal" href="http_client.html">Class HttpClient</a></li>
 <li class="toctree-l1"><a class="reference internal" href="driver_cli.html">Driver CLI</a></li>
-<li class="toctree-l1"><a class="reference internal" href="driver_runtime.html">Driver runtime</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Driver Configuration</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Driver Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#struct-documentation">Struct Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfigE"><code class="docutils literal notranslate"><span class="pre">dephan_ros::DriverConfig</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NK10dephan_ros12DriverConfig19effective_http_hostEv"><code class="docutils literal notranslate"><span class="pre">effective_http_host()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfig4modeE"><code class="docutils literal notranslate"><span class="pre">mode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfig4nameE"><code class="docutils literal notranslate"><span class="pre">name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfig5topicE"><code class="docutils literal notranslate"><span class="pre">topic</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfig12safety_debugE"><code class="docutils literal notranslate"><span class="pre">safety_debug</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfig19diagnostics_enabledE"><code class="docutils literal notranslate"><span class="pre">diagnostics_enabled</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfig24udp_reconnect_initial_msE"><code class="docutils literal notranslate"><span class="pre">udp_reconnect_initial_ms</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfig9http_hostE"><code class="docutils literal notranslate"><span class="pre">http_host</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#function-documentation">Function Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros19parse_driver_configERKN8nlohmann4jsonE"><code class="docutils literal notranslate"><span class="pre">parse_driver_config()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="driver_diagnostics.html">Driver diagnostics helpers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="driver_runtime.html">Driver runtime</a></li>
 <li class="toctree-l1"><a class="reference internal" href="full_scan_assembler.html">Class FullScanAssembler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="safety_zone_markers.html">Safety zone marker helpers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="http_client.html">Class HttpClient</a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_handler_mech.html">Class pkt_hdl_Mech</a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_raw.html">Struct packet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="receiver_socket.html">Class receiver_socket</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ros_driver.html">Class Driver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="safety_zone_markers.html">Safety zone marker helpers</a></li>
 </ul>
 
         </div>
@@ -74,7 +93,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">Dephan ROS driver</a>
+          <a href="../index.html">DEPHAN LiDAR driver</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -103,6 +122,15 @@
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros12DriverConfigE">
 <span id="_CPPv3N10dephan_ros12DriverConfigE"></span><span id="_CPPv2N10dephan_ros12DriverConfigE"></span><span id="dephan_ros::DriverConfig"></span><span class="target" id="structdephan__ros_1_1DriverConfig"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">DriverConfig</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros12DriverConfigE" title="Link to this definition"></a><br /></dt>
 <dd><p>Validated configuration used to construct the ROS driver. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros12DriverConfig19effective_http_hostEv">
+<span id="_CPPv3NK10dephan_ros12DriverConfig19effective_http_hostEv"></span><span id="_CPPv2NK10dephan_ros12DriverConfig19effective_http_hostEv"></span><span id="dephan_ros::DriverConfig::effective_http_hostC"></span><span class="target" id="structdephan__ros_1_1DriverConfig_1ae8e31357fdcd5c83c955bf5cce4430a1"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">effective_http_host</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros12DriverConfig19effective_http_hostEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Resolve an omitted HTTP host after applying any source IP override. </p>
+</dd></dl>
+
+</div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
 <dl class="cpp var">
@@ -143,7 +171,7 @@
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros12DriverConfig9http_hostE">
-<span id="_CPPv3N10dephan_ros12DriverConfig9http_hostE"></span><span id="_CPPv2N10dephan_ros12DriverConfig9http_hostE"></span><span id="dephan_ros::DriverConfig::http_host__ss"></span><span class="target" id="structdephan__ros_1_1DriverConfig_1acd00c60fb4192560649f9d7681f2389c"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">http_host</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="s"><span class="pre">&quot;192.168.0.120&quot;</span></span><a class="headerlink" href="#_CPPv4N10dephan_ros12DriverConfig9http_hostE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros12DriverConfig9http_hostE"></span><span id="_CPPv2N10dephan_ros12DriverConfig9http_hostE"></span><span id="dephan_ros::DriverConfig::http_host__ss"></span><span class="target" id="structdephan__ros_1_1DriverConfig_1acd00c60fb4192560649f9d7681f2389c"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">http_host</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros12DriverConfig9http_hostE" title="Link to this definition"></a><br /></dt>
 <dd><p>HTTP connection used by Safety Zones debug polling. </p>
 </dd></dl>
 
@@ -155,7 +183,7 @@
 <h2>Function Documentation<a class="headerlink" href="#function-documentation" title="Link to this heading"></a></h2>
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros19parse_driver_configERKN8nlohmann4jsonE">
-<span id="_CPPv3N10dephan_ros19parse_driver_configERKN8nlohmann4jsonE"></span><span id="_CPPv2N10dephan_ros19parse_driver_configERKN8nlohmann4jsonE"></span><span id="dephan_ros::parse_driver_config__nlohmann::jsonCR"></span><span class="target" id="driver__config_8hpp_1ae5bfe96323f6a67cd5a0bf6cd2fa645d"></span><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfigE" title="dephan_ros::DriverConfig"><span class="n"><span class="pre">DriverConfig</span></span></a><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">parse_driver_config</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">nlohmann</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">json</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros19parse_driver_configERKN8nlohmann4jsonE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N10dephan_ros19parse_driver_configERKN8nlohmann4jsonE"></span><span id="_CPPv2N10dephan_ros19parse_driver_configERKN8nlohmann4jsonE"></span><span id="dephan_ros::parse_driver_config__nlohmann::jsonCR"></span><span class="target" id="namespacedephan__ros_1ae5bfe96323f6a67cd5a0bf6cd2fa645d"></span><a class="reference internal" href="#_CPPv4N10dephan_ros12DriverConfigE" title="dephan_ros::DriverConfig"><span class="n"><span class="pre">DriverConfig</span></span></a><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">dephan_ros</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">parse_driver_config</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">nlohmann</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">json</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros19parse_driver_configERKN8nlohmann4jsonE" title="Link to this definition"></a><br /></dt>
 <dd><p>Parse a JSON object and reject missing, mistyped or unknown fields. </p>
 </dd></dl>
 
@@ -166,14 +194,14 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="driver_runtime.html" class="btn btn-neutral float-left" title="Driver runtime" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="driver_cli.html" class="btn btn-neutral float-left" title="Driver CLI" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="driver_diagnostics.html" class="btn btn-neutral float-right" title="Driver diagnostics helpers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024, Anton Ledrov.</p>
+    <p>&#169; Copyright 2024–2026, DEPHAN LLC.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
@@ -188,21 +216,17 @@
   </div>
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
-        Version: ROS:noetic
+        ROS 1 Noetic
         <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">
         <dl>
             <dt>Versions</dt>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/docs/index.html">docs</a></dd>
+            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/jazzy/index.html">ROS 2 Jazzy</a></dd>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html">ROS:noetic</a></dd>
+            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html">ROS 1 Noetic</a></dd>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/iron/index.html">ROS:iron</a></dd>
-            
-        </dl>
-        <br>
         </dl>
     </div>
 </div><script>

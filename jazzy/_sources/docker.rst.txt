@@ -1,56 +1,31 @@
-======
-Docker
-======
+Docker for ROS 2 Jazzy
+======================
 
-Docker files are provided for repeatable ROS:jazzy builds.
+With Docker Compose installed, run the following commands from the root of
+the ``main`` checkout. Compose mounts the checkout at ``/workspace`` and maps
+UDP port 50007 to the same port inside the container.
 
-Build image
------------
+.. code-block:: bash
 
-.. code-block:: shell
+    docker compose -f docker/compose.yml build ros2-jazzy
+    docker compose -f docker/compose.yml run --rm --service-ports ros2-jazzy
 
-    cd docker
-    docker compose build ros2-jazzy
+Inside the container, build the node and start the receiver.
 
-Run shell
----------
-
-.. code-block:: shell
-
-    cd docker
-    docker compose run --rm ros2-jazzy
-
-Build driver inside container
------------------------------
-
-.. code-block:: shell
+.. code-block:: bash
 
     source /opt/ros/jazzy/setup.bash
-    rm -rf /tmp/dephan_ros2_ws
-    mkdir -p /tmp/dephan_ros2_ws/src
-    ln -s /workspace/src/mech_lidar_driver /tmp/dephan_ros2_ws/src/mech_lidar_driver
-    cd /tmp/dephan_ros2_ws
-    colcon build --symlink-install
+    colcon build
     source install/setup.bash
-    ros2 run mech_lidar_driver mech_driver --help
+    ros2 launch mech_lidar_driver udp.launch.py source_ip:=192.168.0.120
 
-Do not run ``colcon build`` directly from ``/workspace`` when the checkout
-contains a ROS1/catkin top-level ``src/CMakeLists.txt`` file. A clean temporary
-workspace avoids colcon treating that file as a package entry.
+Use a separate checkout for container builds to avoid mixing host and container
+build paths. If you change the UDP port, change the Compose mapping, launch
+argument and device destination together. The mapping above covers LiDAR input
+only. ROS discovery and topic transport between hosts need their own network
+configuration.
 
-UDP and Docker Desktop
-----------------------
-
-Docker Desktop may rewrite the visible source address of incoming UDP packets.
-If the driver receives packets but publishes no data, set ``ip`` in the JSON
-configuration to ``"0.0.0.0"`` to disable the source-IP filter:
-
-.. code-block:: json
-
-    {
-        "mode": "UDP",
-        "ip": "0.0.0.0",
-        "port": 50007,
-        "topic": "laserscan_data_udp",
-        "capture_type": "FULL"
-    }
+Docker Desktop can rewrite the source IP. On an isolated test network, use
+``source_ip:=0.0.0.0`` to check the stream without the filter. Keep each LiDAR
+on a separate destination port. Supply ``http_host`` explicitly if using HTTP
+debug topics with the filter disabled.

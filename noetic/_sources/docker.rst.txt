@@ -1,59 +1,31 @@
-======
-Docker
-======
+Docker for ROS 1 Noetic
+=======================
 
-Docker files are provided for repeatable ROS:noetic builds.
+With Docker Compose installed, run the following commands from the root of
+the ``ros1`` checkout. Compose mounts the checkout at ``/workspace`` and maps
+UDP port 50007 to the same port inside the container.
 
-Build image
------------
+.. code-block:: bash
 
-.. code-block:: shell
+    docker compose -f docker/compose.yml build ros1-noetic
+    docker compose -f docker/compose.yml run --rm --service-ports ros1-noetic
 
-    cd docker
-    docker compose build ros1-noetic
+Inside the container, build the node and start the receiver.
 
-Run shell
----------
-
-.. code-block:: shell
-
-    cd docker
-    docker compose run --rm --service-ports ros1-noetic
-
-``--service-ports`` is important when using ``docker compose run`` because it
-publishes the UDP port declared in ``compose.yml``.
-
-Build driver inside container
------------------------------
-
-.. code-block:: shell
+.. code-block:: bash
 
     source /opt/ros/noetic/setup.bash
-    rm -rf /tmp/dephan_ws
-    mkdir -p /tmp/dephan_ws/src
-    ln -s /workspace/src/mech_lidar_driver /tmp/dephan_ws/src/mech_lidar_driver
-    cd /tmp/dephan_ws
-    catkin_make
-    source devel/setup.bash
-    rosrun mech_lidar_driver mech_driver --help
+    catkin_make install
+    source install/setup.bash
+    roslaunch mech_lidar_driver udp.launch source_ip:=192.168.0.120
 
-On Windows checkouts this temporary workspace avoids problems with the
-``src/CMakeLists.txt`` catkin top-level file being stored as plain text instead
-of a Linux symlink.
+Use a separate checkout for container builds to avoid mixing host and container
+build paths. If you change the UDP port, change the Compose mapping, launch
+argument and device destination together. The mapping above covers LiDAR input
+only. ROS discovery and topic transport between hosts need their own network
+configuration.
 
-UDP and Docker Desktop
-----------------------
-
-Docker Desktop may rewrite the visible source address of incoming UDP packets.
-If the driver receives packets but publishes no data, set ``ip`` in the JSON
-configuration to ``"0.0.0.0"`` to disable the source-IP filter:
-
-.. code-block:: json
-
-    {
-        "mode": "UDP",
-        "ip": "0.0.0.0",
-        "port": 50007,
-        "topic": "laserscan_data_udp",
-        "capture_type": "FULL"
-    }
+Docker Desktop can rewrite the source IP. On an isolated test network, use
+``source_ip:=0.0.0.0`` to check the stream without the filter. Keep each LiDAR
+on a separate destination port. Supply ``http_host`` explicitly if using HTTP
+debug topics with the filter disabled.

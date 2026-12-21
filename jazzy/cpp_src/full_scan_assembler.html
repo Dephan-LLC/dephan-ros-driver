@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Class FullScanAssembler &mdash; Dephan ROS driver 0.1.0 documentation</title>
+  <title>Class FullScanAssembler &mdash; DEPHAN LiDAR driver 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -22,8 +22,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Safety zone marker helpers" href="safety_zone_markers.html" />
-    <link rel="prev" title="Driver diagnostics helpers" href="driver_diagnostics.html" /> 
+    <link rel="next" title="Class HttpClient" href="http_client.html" />
+    <link rel="prev" title="Driver runtime" href="driver_runtime.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -35,7 +35,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            Dephan ROS driver
+            DEPHAN LiDAR driver
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -45,27 +45,38 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../docker.html">Docker</a></li>
-</ul>
+              <p class="caption" role="heading"><span class="caption-text">Integration</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../dephan_node.html">DEPHAN ROS node howto</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Install the driver for ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dephan_node.html">Configure the LiDAR node</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../docker.html">Docker for ROS 2 Jazzy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../http_api.html">LiDAR HTTP API CLI</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">API</span></p>
+<p class="caption" role="heading"><span class="caption-text">C++ reference</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="ros_driver.html">Class Driver</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reciever_socket.html">Class receiver_socket</a></li>
-<li class="toctree-l1"><a class="reference internal" href="http_client.html">Class HttpClient</a></li>
 <li class="toctree-l1"><a class="reference internal" href="driver_cli.html">Driver CLI</a></li>
-<li class="toctree-l1"><a class="reference internal" href="driver_runtime.html">Driver runtime</a></li>
 <li class="toctree-l1"><a class="reference internal" href="driver_config.html">Driver Configuration</a></li>
 <li class="toctree-l1"><a class="reference internal" href="driver_diagnostics.html">Driver diagnostics helpers</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Class FullScanAssembler</a></li>
-<li class="toctree-l1"><a class="reference internal" href="safety_zone_markers.html">Safety zone marker helpers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="driver_runtime.html">Driver runtime</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Class FullScanAssembler</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#class-documentation">Class Documentation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N10dephan_ros17FullScanAssemblerE"><code class="docutils literal notranslate"><span class="pre">dephan_ros::FullScanAssembler</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech7int64_tN5Clock10time_pointE"><code class="docutils literal notranslate"><span class="pre">add_packet()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N10dephan_ros17FullScanAssembler5resetEv"><code class="docutils literal notranslate"><span class="pre">reset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NK10dephan_ros17FullScanAssembler17timestamp_secondsEv"><code class="docutils literal notranslate"><span class="pre">timestamp_seconds()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NK10dephan_ros17FullScanAssembler12first_ray_nsEv"><code class="docutils literal notranslate"><span class="pre">first_ray_ns()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="http_client.html">Class HttpClient</a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_handler_mech.html">Class pkt_hdl_Mech</a></li>
 <li class="toctree-l1"><a class="reference internal" href="packet_raw.html">Struct packet</a></li>
+<li class="toctree-l1"><a class="reference internal" href="receiver_socket.html">Class receiver_socket</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ros_driver.html">Class Driver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="safety_zone_markers.html">Safety zone marker helpers</a></li>
 </ul>
 
         </div>
@@ -74,7 +85,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">Dephan ROS driver</a>
+          <a href="../index.html">DEPHAN LiDAR driver</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -102,62 +113,31 @@
 <dl class="cpp class">
 <dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros17FullScanAssemblerE">
 <span id="_CPPv3N10dephan_ros17FullScanAssemblerE"></span><span id="_CPPv2N10dephan_ros17FullScanAssemblerE"></span><span id="dephan_ros::FullScanAssembler"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">FullScanAssembler</span></span></span><a class="headerlink" href="#_CPPv4N10dephan_ros17FullScanAssemblerE" title="Link to this definition"></a><br /></dt>
-<dd><p>Collects the 20 uniquely indexed packets that belong to one ROT value.</p>
-<p>A newer ROT value starts a new revolution and discards an incomplete one. Duplicate and stale packets do not advance completion. </p>
+<dd><p>Collect one packet per ENC position, keeping the last ROT across scans. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech">
-<span id="_CPPv3N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech"></span><span id="_CPPv2N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech"></span><span id="dephan_ros::FullScanAssembler::add_packet__pkt_hdl_MechCR"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1ad0820fab30e480f9cc7948dfdaba4b5d"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">add_packet</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="packet_handler_mech.html#_CPPv4N10dephan_ros12pkt_hdl_MechE" title="dephan_ros::pkt_hdl_Mech"><span class="n"><span class="pre">pkt_hdl_Mech</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech" title="Link to this definition"></a><br /></dt>
-<dd><p>Add one packet and return true when a complete revolution is ready. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech7int64_tN5Clock10time_pointE">
+<span id="_CPPv3N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech7int64_tN5Clock10time_pointE"></span><span id="_CPPv2N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech7int64_tN5Clock10time_pointE"></span><span id="dephan_ros::FullScanAssembler::add_packet__pkt_hdl_MechCR.int64_t.Clock::time_point"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1aa7bf7505291877d5623588488608c16d"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">add_packet</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="packet_handler_mech.html#_CPPv4N10dephan_ros12pkt_hdl_MechE" title="dephan_ros::pkt_hdl_Mech"><span class="n"><span class="pre">pkt_hdl_Mech</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">packet</span></span>, <span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">received_ns</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span>, <span class="n"><span class="pre">Clock</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">time_point</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">arrival</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">Clock</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">now</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros17FullScanAssembler10add_packetERK12pkt_hdl_Mech7int64_tN5Clock10time_pointE" title="Link to this definition"></a><br /></dt>
+<dd><p>Return true exactly once per complete revolution. </p>
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler8completeEv">
-<span id="_CPPv3NK10dephan_ros17FullScanAssembler8completeEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler8completeEv"></span><span id="dephan_ros::FullScanAssembler::completeC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1ad10499282f8d4de9d90cac83ae9957de"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">complete</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler8completeEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Whether all packet positions for the active revolution were received. </p>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler12packet_countEv">
-<span id="_CPPv3NK10dephan_ros17FullScanAssembler12packet_countEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler12packet_countEv"></span><span id="dephan_ros::FullScanAssembler::packet_countC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1a858b77228327c6e93826f1b0a2bb2da8"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">packet_count</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler12packet_countEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Number of unique packets currently stored. </p>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler16rotation_counterEv">
-<span id="_CPPv3NK10dephan_ros17FullScanAssembler16rotation_counterEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler16rotation_counterEv"></span><span id="dephan_ros::FullScanAssembler::rotation_counterC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1a01335f5b306323f68a8fb54fb1a5e8a4"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rotation_counter</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler16rotation_counterEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Active firmware revolution counter. </p>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler21rotation_frequency_hzEv">
-<span id="_CPPv3NK10dephan_ros17FullScanAssembler21rotation_frequency_hzEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler21rotation_frequency_hzEv"></span><span id="dephan_ros::FullScanAssembler::rotation_frequency_hzC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1a69f564c82367d19795dd48063d401f25"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rotation_frequency_hz</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler21rotation_frequency_hzEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Rotation frequency reported by the packet header. </p>
+<dt class="sig sig-object cpp" id="_CPPv4N10dephan_ros17FullScanAssembler5resetEv">
+<span id="_CPPv3N10dephan_ros17FullScanAssembler5resetEv"></span><span id="_CPPv2N10dephan_ros17FullScanAssembler5resetEv"></span><span id="dephan_ros::FullScanAssembler::reset"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1a53da37f7976f0d3d6816b3f1901f2b64"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reset</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10dephan_ros17FullScanAssembler5resetEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Forget the stream on a socket reconnect or a PCAP rewind. </p>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler17timestamp_secondsEv">
 <span id="_CPPv3NK10dephan_ros17FullScanAssembler17timestamp_secondsEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler17timestamp_secondsEv"></span><span id="dephan_ros::FullScanAssembler::timestamp_secondsC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1ad8f8acefb26763cbc0fe97873f62e6bf"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timestamp_seconds</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler17timestamp_secondsEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Timestamp fields copied from packet ENC=0 when available. </p>
+<dd><p>Raw device timestamp of ENC=0, independent of the ROS clock. </p>
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler9ranges_mmEv">
-<span id="_CPPv3NK10dephan_ros17FullScanAssembler9ranges_mmEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler9ranges_mmEv"></span><span id="dephan_ros::FullScanAssembler::ranges_mmC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1a5c850091331a1ff6b015525df46d3a0d"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">float</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="packet_handler_mech.html#_CPPv4N10dephan_ros12pkt_hdl_MechE" title="dephan_ros::pkt_hdl_Mech"><span class="n"><span class="pre">pkt_hdl_Mech</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="packet_handler_mech.html#_CPPv4N10dephan_ros12pkt_hdl_Mech14POINTS_PER_REVE" title="dephan_ros::pkt_hdl_Mech::POINTS_PER_REV"><span class="n"><span class="pre">POINTS_PER_REV</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">ranges_mm</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler9ranges_mmEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Distance values in millimetres, indexed by encoder point. </p>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler11intensitiesEv">
-<span id="_CPPv3NK10dephan_ros17FullScanAssembler11intensitiesEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler11intensitiesEv"></span><span id="dephan_ros::FullScanAssembler::intensitiesC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1a7b25f71532a91b116677f4f8c8756120"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">float</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="packet_handler_mech.html#_CPPv4N10dephan_ros12pkt_hdl_MechE" title="dephan_ros::pkt_hdl_Mech"><span class="n"><span class="pre">pkt_hdl_Mech</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="packet_handler_mech.html#_CPPv4N10dephan_ros12pkt_hdl_Mech14POINTS_PER_REVE" title="dephan_ros::pkt_hdl_Mech::POINTS_PER_REV"><span class="n"><span class="pre">POINTS_PER_REV</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">intensities</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler11intensitiesEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Intensity values indexed by encoder point. </p>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler21discarded_revolutionsEv">
-<span id="_CPPv3NK10dephan_ros17FullScanAssembler21discarded_revolutionsEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler21discarded_revolutionsEv"></span><span id="dephan_ros::FullScanAssembler::discarded_revolutionsC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1af44a69e3562d07b23f0d30b9b63b85c9"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">discarded_revolutions</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler21discarded_revolutionsEv" title="Link to this definition"></a><br /></dt>
-<dd><p>Number of incomplete revolutions replaced by a newer ROT value. </p>
+<dt class="sig sig-object cpp" id="_CPPv4NK10dephan_ros17FullScanAssembler12first_ray_nsEv">
+<span id="_CPPv3NK10dephan_ros17FullScanAssembler12first_ray_nsEv"></span><span id="_CPPv2NK10dephan_ros17FullScanAssembler12first_ray_nsEv"></span><span id="dephan_ros::FullScanAssembler::first_ray_nsC"></span><span class="target" id="classdephan__ros_1_1FullScanAssembler_1a1656f60ea953c4d9d52d6acb71aef53f"></span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">first_ray_ns</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10dephan_ros17FullScanAssembler12first_ray_nsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Host-clock estimate of the acquisition time of ENC=0. </p>
 </dd></dl>
 
 </div>
@@ -170,14 +150,14 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="driver_diagnostics.html" class="btn btn-neutral float-left" title="Driver diagnostics helpers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="safety_zone_markers.html" class="btn btn-neutral float-right" title="Safety zone marker helpers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="driver_runtime.html" class="btn btn-neutral float-left" title="Driver runtime" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="http_client.html" class="btn btn-neutral float-right" title="Class HttpClient" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024, Anton Ledrov.</p>
+    <p>&#169; Copyright 2024–2026, DEPHAN LLC.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
@@ -192,21 +172,17 @@
   </div>
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
     <span class="rst-current-version" data-toggle="rst-current-version">
-        Version: ROS:jazzy
+        ROS 2 Jazzy
         <span class="fa fa-caret-down"></span>
     </span>
     <div class="rst-other-versions">
         <dl>
             <dt>Versions</dt>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/docs/index.html">docs</a></dd>
+            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/jazzy/index.html">ROS 2 Jazzy</a></dd>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html">ROS:noetic</a></dd>
+            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html">ROS 1 Noetic</a></dd>
             
-            <dd><a href="https://dephan-llc.github.io/dephan-ros-driver/iron/index.html">ROS:iron</a></dd>
-            
-        </dl>
-        <br>
         </dl>
     </div>
 </div><script>
