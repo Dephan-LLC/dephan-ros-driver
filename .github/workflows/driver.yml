@@ -32,4 +32,5 @@ jobs:
               test "$(ros2 pkg prefix mech_lidar_driver)" = "$PWD/install/mech_lidar_driver"
               test -x install/mech_lidar_driver/lib/mech_lidar_driver/mech_driver
               bash src/mech_lidar_driver/test/udp_smoke.sh
+              bash src/mech_lidar_driver/test/pcap_smoke.sh
             '

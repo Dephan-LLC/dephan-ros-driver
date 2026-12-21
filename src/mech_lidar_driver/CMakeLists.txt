@@ -61,6 +61,7 @@ if(BUILD_TESTING)
 endif()
 
 install(TARGETS mech_driver DESTINATION lib/${PROJECT_NAME})
-install(DIRECTORY configs launch DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY configs launch rviz DESTINATION share/${PROJECT_NAME})
+install(FILES samples/room_corridor.pcap DESTINATION share/${PROJECT_NAME}/samples)
 
 ament_package()

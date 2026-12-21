@@ -1,0 +1,69 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    Background Color: 17; 25; 38
+    Fixed Frame: laser
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (1 m)
+      Enabled: true
+      Plane: XY
+      Cell Size: 1
+      Plane Cell Count: 40
+      Color: 109; 134; 157
+      Alpha: 0.35
+      Offset:
+        X: 0
+        Y: 0
+        Z: -0.02
+    - Class: rviz_default_plugins/Axes
+      Name: LiDAR origin
+      Enabled: true
+      Reference Frame: laser
+      Length: 0.6
+      Radius: 0.025
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan
+      Enabled: true
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Depth: 5
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 63; 239; 221
+      Decay Time: 0
+    - Class: rviz_default_plugins/PointCloud2
+      Name: PointCloud2
+      Enabled: false
+      Topic:
+        Value: /points
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Depth: 5
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 255; 198; 85
+      Decay Time: 0
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: <Fixed Frame>
+      Angle: 0
+      Scale: 36
+      X: 0
+      Y: 0.8
+Window Geometry:
+  Width: 1200
+  Height: 820
