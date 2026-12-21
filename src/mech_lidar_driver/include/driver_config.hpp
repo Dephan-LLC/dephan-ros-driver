@@ -32,9 +32,11 @@ struct DriverConfig {
 
     /** ROS output topics and coordinate frame settings. */
     std::string topic;
-    std::string pointcloud_topic;
-    std::string frame_id = "base_link";
+    std::string pointcloud_topic = "points";
+    std::string frame_id = "laser";
     double angle_offset_deg = 90.0;
+    double range_min_m = 0.0;
+    double range_max_m = 100.0;
 
     /** Optional Safety Zones debug publication settings. */
     bool safety_debug = false;
@@ -53,10 +55,16 @@ struct DriverConfig {
     int udp_reconnect_max_ms = 5000;
 
     /** HTTP connection used by Safety Zones debug polling. */
-    std::string http_host = "192.168.0.120";
+    std::string http_host;
     uint16_t http_port = 80;
     int http_timeout_ms = 3000;
+
+    /** Resolve an omitted HTTP host after applying any source IP override. */
+    std::string effective_http_host() const;
 };
+
+/** Reject invalid or indistinguishable LaserScan float32 range limits. */
+void validate_range_limits(double range_min_m, double range_max_m);
 
 /** Parse a JSON object and reject missing, mistyped or unknown fields. */
 DriverConfig parse_driver_config(const nlohmann::json& value);

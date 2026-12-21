@@ -12,6 +12,7 @@
 
 #include <cmath>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -26,9 +27,10 @@ void apply_parameter_overrides(
     nlohmann::json values = driver_config_to_json(configuration);
 
     auto string_parameter = [&](const char* parameter, const char* key) {
-        std::string value = values.value(key, std::string());
-        private_nh.param(parameter, value, value);
-        values[key] = value;
+        std::string value;
+        if (private_nh.getParam(parameter, value)) {
+            values[key] = value;
+        }
     };
     auto bool_parameter = [&](const char* parameter, const char* key) {
         bool value = values.value(key, false);
@@ -64,6 +66,8 @@ void apply_parameter_overrides(
     private_nh.param("angle_offset_deg", angle_offset_deg, angle_offset_deg);
     values["angle_offset_deg"] = angle_offset_deg;
 
+    double_parameter("range_min_m", "range_min_m");
+    double_parameter("range_max_m", "range_max_m");
     bool_parameter("safety_debug", "safety_debug");
     string_parameter("safety_zones_topic", "safety_zones_topic");
     string_parameter(
@@ -88,8 +92,15 @@ DriverRuntimeOptions make_runtime_options(const DriverConfig& configuration) {
     options.pointcloud_topic = configuration.pointcloud_topic;
     options.frame_id = configuration.frame_id;
     options.angle_offset_rad = configuration.angle_offset_deg * PI / 180.0;
+    options.range_min_m = configuration.range_min_m;
+    options.range_max_m = configuration.range_max_m;
     options.safety_debug = configuration.safety_debug;
-    options.http_host = configuration.http_host;
+    options.http_host = configuration.effective_http_host();
+    if (options.safety_debug && options.http_host.empty()) {
+        throw std::invalid_argument(
+            "Set http_host for safety_debug with PCAP or a wildcard source IP"
+        );
+    }
     options.http_port = configuration.http_port;
     options.http_timeout_ms = configuration.http_timeout_ms;
     options.safety_zones_topic = configuration.safety_zones_topic;

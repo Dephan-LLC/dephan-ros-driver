@@ -4,13 +4,14 @@
  */
 
 /**
- * @file packet_handler_mech.hpp
- * @brief Raw packet from the LiDar
+ * @file packet_raw.hpp
+ * @brief Raw packet from the LiDAR
  */
 
 #ifndef PACKET_RAW_HPP
 #define PACKET_RAW_HPP
 
+#include <cstdint>
 #include <memory>
 
 namespace dephan_ros {
@@ -25,7 +26,7 @@ public:
     typedef std::unique_ptr<uint8_t[]> raw_packet_t;
 
     /**
-     * Mechanical LiDar's single packet length.
+     * Mechanical LiDAR's single packet length.
      */
     static const unsigned PKT_LEN = 936;
 };

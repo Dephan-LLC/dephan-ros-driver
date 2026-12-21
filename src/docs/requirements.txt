@@ -1,0 +1,4 @@
+sphinx>=8.2,<9
+breathe>=4.36,<5
+sphinx-copybutton>=0.5,<1
+sphinx-rtd-theme>=3,<4

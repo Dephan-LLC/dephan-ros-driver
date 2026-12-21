@@ -1,26 +1,78 @@
-# ROS driver for DEPHAN LLC LiDars
+# DEPHAN LiDAR driver for ROS 1 Noetic
 
-## Supported ROS versions
+Use this driver with DEPHAN M1 and M360 firmware that sends **936-byte UDP payloads**.
+Each revolution contains 20 packets of 115 measurements. The node publishes
+`LaserScan`, `PointCloud2` and diagnostics. You can also replay a PCAP file.
 
-This `ros1` branch contains the ROS 1 Noetic driver. Noetic is the final ROS 1
-distribution, so this branch is maintained as the legacy ROS 1 version.
+| ROS | Ubuntu | Branch | Guide |
+| --- | --- | --- | --- |
+| ROS 2 Jazzy | 24.04 | [`main`](https://github.com/Dephan-LLC/dephan-ros-driver/tree/main) | [Install Jazzy](https://dephan-llc.github.io/dephan-ros-driver/jazzy/installation.html) |
+| ROS 1 Noetic | 20.04 | [`ros1`](https://github.com/Dephan-LLC/dephan-ros-driver/tree/ros1) | [Install Noetic](https://dephan-llc.github.io/dephan-ros-driver/noetic/installation.html) |
 
-| Branch | ROS distribution | Status |
-| --- | --- | --- |
-| `ros1` | [Noetic](http://wiki.ros.org/noetic) | Maintained legacy version |
-| `ros2` | [Jazzy](https://docs.ros.org/en/jazzy/index.html) | Current ROS 2 version |
+## Build on Ubuntu 20.04
 
-## Documentation
-For installation, building, running and API reference, see the [ROS Noetic documentation](https://dephan-llc.github.io/dephan-ros-driver/noetic/index.html). ROS 2 users should use the [`ros2` branch](https://github.com/Dephan-LLC/dephan-ros-driver/tree/ros2) and [ROS Jazzy documentation](https://dephan-llc.github.io/dephan-ros-driver/jazzy/index.html).
+Start with [**ROS 1 Noetic**](https://wiki.ros.org/noetic/Installation/Ubuntu), its development tools, Git and an initialized
+`rosdep`. For an existing workspace, copy only [the package](src/mech_lidar_driver)
+into its `src/` directory. For a fresh checkout, run these commands in Bash.
 
-## Quick start
+```bash
+source /opt/ros/noetic/setup.bash
+git clone --branch ros1 https://github.com/Dephan-LLC/dephan-ros-driver.git
+cd dephan-ros-driver
+rosdep update --rosdistro noetic --include-eol-distros
+rosdep install --from-paths src --ignore-src --rosdistro noetic -y
+catkin_make install
+source install/setup.bash
+```
+
+## Get the first scan
+
+1. Check the LiDAR address and connect the host on the same subnet. The example uses
+   `192.168.0.120` for the LiDAR and `192.168.0.1` for the host.
+2. In the LiDAR web interface, set the UDP destination to **your host's IP** and
+   port `50007`. Check that scanning is active. The driver listens for data and
+   leaves the device settings unchanged at startup.
+3. Start the node. Set `source_ip` to the **LiDAR's IP**.
 
 ```bash
 roslaunch mech_lidar_driver udp.launch source_ip:=192.168.0.120 udp_port:=50007
 ```
 
-The driver publishes `sensor_msgs/LaserScan`,
-`sensor_msgs/PointCloud2` and a standard
-`diagnostic_msgs/DiagnosticArray`. Use `capture_type:=SINGLE` for
-packet-level publication or keep the default `FULL` for one 360-degree
-scan. See the documentation for PCAP and multi-LiDAR launch examples.
+Open another terminal in the repository root. Check that diagnostics report
+`Streaming` and that the scan rate follows the motor speed.
+
+```bash
+source /opt/ros/noetic/setup.bash
+source install/setup.bash
+rostopic echo -n 1 /diagnostics
+rostopic hz /scan
+```
+
+In RViz, set **Fixed Frame** to `laser` and add a LaserScan display on `/scan`
+or a PointCloud2 display on `/points`. For a robot, publish the measured transform
+from `base_link` to `laser`. Set `range_min_m` and `range_max_m` to match the
+device. The defaults of 0 and 100 m are software settings.
+
+## Test without hardware
+
+Run the tests and the local UDP publisher/subscriber check after building.
+
+```bash
+catkin_make run_tests
+catkin_test_results --verbose
+source install/setup.bash
+bash src/mech_lidar_driver/test/udp_smoke.sh
+```
+
+To replay a recording, supply the absolute path to the capture.
+
+```bash
+roslaunch mech_lidar_driver pcap.launch pcap_path:=/data/lidar.pcap
+```
+
+## Integration resources
+
+- [Driver parameters, multiple LiDARs and troubleshooting](https://dephan-llc.github.io/dephan-ros-driver/noetic/dephan_node.html)
+- [Docker](https://dephan-llc.github.io/dephan-ros-driver/noetic/docker.html) and [HTTP commands](https://dephan-llc.github.io/dephan-ros-driver/noetic/http_api.html)
+- [Report an issue](https://github.com/Dephan-LLC/dephan-ros-driver/issues) with the model, firmware, driver commit, ROS distribution and diagnostics.
+- [BSD 3-Clause license](LICENSE)

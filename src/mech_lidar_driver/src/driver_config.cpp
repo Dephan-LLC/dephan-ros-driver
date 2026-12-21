@@ -17,6 +17,7 @@ using json = nlohmann::json;
 const std::set<std::string> ALLOWED_FIELDS = {
     "mode", "capture_type", "name", "ip", "port", "pcap_path", "topic",
     "pointcloud_topic", "frame_id", "angle_offset_deg", "safety_debug",
+    "range_min_m", "range_max_m",
     "safety_zones_topic", "safety_zones_status_topic",
     "safety_debug_period_s", "diagnostics_enabled", "diagnostics_topic",
     "diagnostics_period_s", "no_data_timeout_s", "http_host", "http_port",
@@ -111,6 +112,25 @@ uint16_t parse_port(
 }
 } // namespace
 
+std::string DriverConfig::effective_http_host() const {
+    if (!http_host.empty()) {
+        return http_host;
+    }
+    return mode == DriverMode::UDP && ip != "0.0.0.0" ? ip : std::string();
+}
+
+void validate_range_limits(double range_min_m, double range_max_m) {
+    if (!std::isfinite(range_min_m) || !std::isfinite(range_max_m) ||
+        range_min_m < 0.0 || range_min_m >= range_max_m ||
+        range_max_m > std::numeric_limits<float>::max() ||
+        static_cast<float>(range_min_m) >= static_cast<float>(range_max_m)) {
+        throw std::invalid_argument(
+            "Range limits must satisfy 0 <= range_min_m < range_max_m "
+            "as finite float32 values"
+        );
+    }
+}
+
 DriverConfig parse_driver_config(const nlohmann::json& value) {
     if (!value.is_object()) {
         throw std::invalid_argument("Driver configuration must be a JSON object");
@@ -158,6 +178,13 @@ DriverConfig parse_driver_config(const nlohmann::json& value) {
     result.angle_offset_deg = optional<double>(
         value, "angle_offset_deg", result.angle_offset_deg
     );
+    result.range_min_m = optional<double>(
+        value, "range_min_m", result.range_min_m
+    );
+    result.range_max_m = optional<double>(
+        value, "range_max_m", result.range_max_m
+    );
+    validate_range_limits(result.range_min_m, result.range_max_m);
     result.safety_debug = optional<bool>(
         value, "safety_debug", result.safety_debug
     );
@@ -206,7 +233,12 @@ DriverConfig parse_driver_config(const nlohmann::json& value) {
     require_not_empty(
         result.safety_zones_status_topic, "safety_zones_status_topic"
     );
-    require_not_empty(result.http_host, "http_host");
+    if (value.contains("http_host")) {
+        require_not_empty(result.http_host, "http_host");
+        if (result.http_host == "0.0.0.0" || result.http_host == "::") {
+            throw std::invalid_argument("http_host must be a concrete address");
+        }
+    }
     require_not_empty(result.diagnostics_topic, "diagnostics_topic");
     if (!std::isfinite(result.angle_offset_deg)) {
         throw std::invalid_argument(
@@ -269,6 +301,8 @@ nlohmann::json driver_config_to_json(const DriverConfig& value) {
         {"pointcloud_topic", value.pointcloud_topic},
         {"frame_id", value.frame_id},
         {"angle_offset_deg", value.angle_offset_deg},
+        {"range_min_m", value.range_min_m},
+        {"range_max_m", value.range_max_m},
         {"safety_debug", value.safety_debug},
         {"safety_zones_topic", value.safety_zones_topic},
         {"safety_zones_status_topic", value.safety_zones_status_topic},
@@ -279,10 +313,12 @@ nlohmann::json driver_config_to_json(const DriverConfig& value) {
         {"no_data_timeout_s", value.no_data_timeout_s},
         {"udp_reconnect_initial_ms", value.udp_reconnect_initial_ms},
         {"udp_reconnect_max_ms", value.udp_reconnect_max_ms},
-        {"http_host", value.http_host},
         {"http_port", value.http_port},
         {"http_timeout_ms", value.http_timeout_ms},
     };
+    if (!value.http_host.empty()) {
+        result["http_host"] = value.http_host;
+    }
     if (value.mode == DriverMode::UDP) {
         result["ip"] = value.ip;
         result["port"] = value.port;

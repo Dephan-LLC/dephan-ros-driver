@@ -5,7 +5,7 @@
 
 /**
  * @file packet_handler_mech.cpp
- * @brief Raw packets handler class for mechanical LiDar
+ * @brief UDP packet decoder for mechanical LiDARs
  */
 
 #include "packet_handler_mech.hpp"
@@ -34,7 +34,7 @@ pkt_hdl_Mech::pkt_hdl_Mech(raw_packet_t pkt) : raw_pkt(std::move(pkt)) {
     }
 
     if (raw_pkt[0] != magic || raw_pkt[1] != protocol_version) {
-        throw std::runtime_error("unsupported M360 packet version");
+        throw std::runtime_error("unsupported LiDAR packet version");
     }
 
     rotation_counter_ = read_u16_le(raw_pkt.get() + 2);
@@ -43,11 +43,11 @@ pkt_hdl_Mech::pkt_hdl_Mech(raw_packet_t pkt) : raw_pkt(std::move(pkt)) {
     timestamp_fraction_ = read_u32_le(raw_pkt.get() + 8);
     timestamp_seconds_ = read_u32_le(raw_pkt.get() + 12);
 
-    if (enc_signal >= POINTS_PER_REV || enc_signal % CHANELLS != 0) {
-        throw std::runtime_error("invalid M360 packet encoder index");
+    if (enc_signal >= POINTS_PER_REV || enc_signal % CHANNELS != 0) {
+        throw std::runtime_error("invalid LiDAR packet encoder index");
     }
 
-    for (size_t chnl = 0; chnl < CHANELLS; chnl++) {
+    for (size_t chnl = 0; chnl < CHANNELS; chnl++) {
         const size_t point_offset = 16 + chnl * 8;
         const uint32_t distance_mm = read_u32_le(raw_pkt.get() + point_offset);
         ranges[chnl] = distance_mm == std::numeric_limits<uint32_t>::max()
@@ -73,8 +73,8 @@ uint16_t pkt_hdl_Mech::first_point_index() const {
 }
 
 uint16_t pkt_hdl_Mech::point_index(size_t chnl) const {
-    if (chnl >= CHANELLS) {
-        throw std::out_of_range("M360 packet channel is out of range");
+    if (chnl >= CHANNELS) {
+        throw std::out_of_range("LiDAR packet channel is out of range");
     }
     return static_cast<uint16_t>((enc_signal + chnl) % POINTS_PER_REV);
 }

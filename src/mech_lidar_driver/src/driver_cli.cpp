@@ -5,6 +5,7 @@
 
 #include "driver_cli.hpp"
 
+#include "driver_config.hpp"
 #include "http_client.hpp"
 
 #include <fstream>
@@ -15,8 +16,7 @@
 
 namespace dephan_ros {
 namespace {
-constexpr const char* DEFAULT_DRIVER_CONFIG =
-    "./src/mech_lidar_driver/configs/default_udp_config.json";
+constexpr const char* DEFAULT_SOURCE_IP = "192.168.0.120";
 
 using SimpleCommand = std::pair<HttpCommandType, const char*>;
 
@@ -81,6 +81,48 @@ std::string read_file(const std::string& path) {
     std::ostringstream buffer;
     buffer << input.rdbuf();
     return buffer.str();
+}
+
+nlohmann::json read_configuration_file(const std::string& path) {
+    std::ifstream input(path);
+    if (!input) {
+        throw std::runtime_error("Failed to open config file: " + path);
+    }
+    if (input.peek() == std::ifstream::traits_type::eof()) {
+        throw std::runtime_error("Config file is empty: " + path);
+    }
+    return nlohmann::json::parse(input);
+}
+
+void resolve_http_connection(CliOptions& options) {
+    DriverConfig config{};
+    if (options.config_provided) {
+        config = parse_driver_config(read_configuration_file(options.config_path));
+    }
+
+    const bool write = options.http_command == HttpCommandType::SetConfig ||
+                       options.http_command == HttpCommandType::Post;
+    if (options.http_host.empty()) {
+        if (options.config_provided) {
+            options.http_host = config.effective_http_host();
+        }
+        else if (!write) {
+            options.http_host = DEFAULT_SOURCE_IP;
+        }
+    }
+    if (options.http_host.empty() || options.http_host == "0.0.0.0" ||
+        options.http_host == "::") {
+        throw std::runtime_error(
+            "Specify a LiDAR address with --lidar-ip, --http-host or "
+            "--config containing http_host or a concrete UDP ip"
+        );
+    }
+    if (options.http_port == 0) {
+        options.http_port = config.http_port;
+    }
+    if (options.http_timeout_ms == 0) {
+        options.http_timeout_ms = config.http_timeout_ms;
+    }
 }
 
 std::string read_body_argument(const std::string& value) {
@@ -162,6 +204,9 @@ CliOptions parse_cli(const std::vector<std::string>& arguments) {
         else if (argument == "--http-host" || argument == "--lidar-ip") {
             require_value(arguments, i, argument);
             options.http_host = arguments[++i];
+            if (options.http_host.empty() || options.http_host.front() == '-') {
+                throw std::runtime_error("Missing value for " + argument);
+            }
         }
         else if (argument == "--http-port") {
             require_value(arguments, i, argument);
@@ -233,6 +278,9 @@ CliOptions parse_cli(const std::vector<std::string>& arguments) {
         }
     }
 
+    if (!options.help && has_http_command(options)) {
+        resolve_http_connection(options);
+    }
     return options;
 }
 
@@ -245,10 +293,13 @@ void print_cli_help(std::ostream& output, const std::string& ros_command) {
         << "\nDriver mode:\n"
         << "  -c, --config <path>          Path to UDP/PCAP JSON config\n\n"
         << "HTTP options:\n"
-        << "  --http-host <ip-or-host>     Lidar HTTP host, default 192.168.0.120\n"
+        << "  --http-host <ip-or-host>     LiDAR address for HTTP commands\n"
         << "  --lidar-ip <ip>              Alias for --http-host\n"
-        << "  --http-port <port>           Lidar HTTP port, default 80\n"
-        << "  --http-timeout-ms <ms>       HTTP timeout, default 3000\n\n"
+        << "  --http-port <port>           LiDAR HTTP port, default 80\n"
+        << "  --http-timeout-ms <ms>       HTTP timeout, default 3000\n"
+        << "  HTTP options override the JSON configuration. Writes require\n"
+        << "  --lidar-ip, --http-host or a config with a device address.\n"
+        << "  Reads without a config or host use " << DEFAULT_SOURCE_IP << ".\n\n"
         << "HTTP read commands:\n"
         << "  --get-config                 GET /config.json\n"
         << "  --get-status                 GET /status.json\n"
@@ -282,30 +333,25 @@ void print_cli_help(std::ostream& output, const std::string& ros_command) {
         << "  " << ros_command << " --get-config\n"
         << "  " << ros_command
         << " --lidar-ip 192.168.0.120 --set-config motor_speed 10\n"
-        << "  " << ros_command << " --set-config preemptive_conns true\n"
-        << "  " << ros_command
-        << " --set-config-json '{\"motor_speed\":10}'\n"
-        << "  " << ros_command << " --add-zone @zone.json\n"
+        << "  " << ros_command << " --config rear.json --get-status\n"
+        << "  " << ros_command << " --lidar-ip 192.168.0.120 --add-zone @zone.json\n"
         << "  " << ros_command << " --get-zones-lut /tmp/zones_lut.bin\n\n";
 }
 
 nlohmann::json load_driver_configuration(
     const CliOptions& options, std::ostream& output
 ) {
-    std::string path = options.config_path;
-    if (!options.config_provided) {
-        output << "Config was not provided; using default config\n";
-        path = DEFAULT_DRIVER_CONFIG;
+    if (options.config_provided) {
+        return read_configuration_file(options.config_path);
     }
-
-    std::ifstream input(path);
-    if (!input) {
-        throw std::runtime_error("Failed to open config file: " + path);
-    }
-    if (input.peek() == std::ifstream::traits_type::eof()) {
-        throw std::runtime_error("Config file is empty: " + path);
-    }
-    return nlohmann::json::parse(input);
+    output << "Using built-in UDP configuration\n";
+    return {
+        {"mode", "UDP"},
+        {"capture_type", "FULL"},
+        {"ip", DEFAULT_SOURCE_IP},
+        {"port", 50007},
+        {"topic", "scan"}
+    };
 }
 
 int run_http_command(const CliOptions& options, std::ostream& output) {

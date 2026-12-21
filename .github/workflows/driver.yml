@@ -1,0 +1,35 @@
+name: ROS 1 Noetic driver
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  driver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build Noetic environment
+        run: docker build -f docker/ros1-noetic.Dockerfile -t driver-test:noetic docker
+
+      - name: Build, test and launch the installed package on loopback
+        run: |
+          docker run --rm --network none \
+            -v "$GITHUB_WORKSPACE/src:/checkout/src:ro" -w /tmp/ws \
+            driver-test:noetic bash -eo pipefail -c '
+              source /opt/ros/noetic/setup.bash
+              cp -a /checkout/src .
+              catkin_make -j2
+              catkin_make install -j2
+              catkin_make run_tests -j2
+              catkin_test_results --verbose
+              test -x install/lib/mech_lidar_driver/mech_driver
+              source install/setup.bash
+              test "$(rospack find mech_lidar_driver)" = "$PWD/install/share/mech_lidar_driver"
+              bash src/mech_lidar_driver/test/udp_smoke.sh
+            '
