@@ -1,51 +1,141 @@
-<!doctype html>
-<html lang="en">
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Install the DEPHAN LiDAR driver for ROS</title>
-  <style>
-    * { box-sizing: border-box }
-    body { margin: 0; color: #172f42; background: #f5f8fa; font: 1rem/1.55 system-ui, sans-serif }
-    main { max-width: 46rem; margin: auto; padding: 10vh 1.25rem 3rem }
-    header { color: #006451; font-weight: 750; letter-spacing: .12em; font-size: .83rem }
-    h1 { font-size: clamp(2rem, 5vw, 2.85rem); line-height: 1.15; letter-spacing: -.035em; margin: 1rem 0 }
-    p { margin: .5rem 0 1.5rem }
-    section { padding: 1.3rem 1.6rem; margin: 1rem 0; background: white; border: 1px solid #d5e0e5; border-radius: .65rem }
-    section:first-of-type { border-left: .3rem solid #007762 }
-    h2 { font-size: 1.4rem; margin: 0 }
-    section p { color: #48606e; margin: .3rem 0 .9rem }
-    a { color: #006451; font-weight: 600; text-underline-offset: .2em }
-    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem }
-    a:hover, a:focus-visible { color: #123952 }
-    footer { margin-top: 2rem; font-size: .93rem }
-  </style>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEPHAN LiDAR driver documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=d6d90d09"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script> 
 </head>
-<body>
-  <main>
-    <header>DEPHAN &nbsp; / &nbsp; LiDAR</header>
-    <h1>Install the ROS driver</h1>
-    <p>Choose the ROS distribution running on your robot. Both drivers publish
-       LaserScan, PointCloud2 and diagnostics for the M1 and M360 packet format.</p>
-    <section>
-      <h2>ROS 2 Jazzy</h2>
-      <p>Ubuntu 24.04 · Recommended for new integrations</p>
-      <nav aria-label="ROS 2 Jazzy">
-        <a href="jazzy/installation.html">Install for Jazzy →</a>
-        <a href="jazzy/dephan_node.html">Configure the node</a>
-        <a href="https://github.com/Dephan-LLC/dephan-ros-driver/tree/main">Source</a>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            DEPHAN LiDAR driver
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Driver guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://dephan-llc.github.io/dephan-ros-driver/jazzy/">ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://dephan-llc.github.io/dephan-ros-driver/noetic/">ROS 1 Noetic</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/Dephan-LLC/dephan-ros-driver">GitHub repository</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/Dephan-LLC/dephan-ros-driver/issues">Report an issue</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">DEPHAN LiDAR driver</a>
       </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">DEPHAN LiDAR driver  documentation</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="choose-your-ros-distribution">
+<h1>Choose your ROS distribution<a class="headerlink" href="#choose-your-ros-distribution" title="Link to this heading"></a></h1>
+<p>Both versions of the DEPHAN LiDAR driver publish <code class="docutils literal notranslate"><span class="pre">LaserScan</span></code>, <code class="docutils literal notranslate"><span class="pre">PointCloud2</span></code>
+and diagnostics for the M1 and M360. Each includes a sample PCAP recording.</p>
+<section id="ros-2-jazzy">
+<h2>ROS 2 Jazzy<a class="headerlink" href="#ros-2-jazzy" title="Link to this heading"></a></h2>
+<p>For new integrations on <strong>Ubuntu 24.04</strong>, use the
+<a class="reference external" href="https://github.com/Dephan-LLC/dephan-ros-driver/tree/main">main branch</a>.</p>
+<ul class="simple">
+<li><p><a class="reference external" href="jazzy/installation.html">Install the driver for Jazzy</a></p></li>
+<li><p><a class="reference external" href="jazzy/installation.html#demo-replay">Try the demo without hardware</a></p></li>
+<li><p><a class="reference external" href="jazzy/dephan_node.html">Configure the LiDAR node</a></p></li>
+</ul>
+</section>
+<section id="ros-1-noetic">
+<h2>ROS 1 Noetic<a class="headerlink" href="#ros-1-noetic" title="Link to this heading"></a></h2>
+<p>For existing ROS 1 systems on <strong>Ubuntu 20.04</strong>, use the
+<a class="reference external" href="https://github.com/Dephan-LLC/dephan-ros-driver/tree/ros1">ros1 branch</a>.</p>
+<ul class="simple">
+<li><p><a class="reference external" href="noetic/installation.html">Install the driver for Noetic</a></p></li>
+<li><p><a class="reference external" href="noetic/installation.html#demo-replay">Try the demo without hardware</a></p></li>
+<li><p><a class="reference external" href="noetic/dephan_node.html">Configure the LiDAR node</a></p></li>
+</ul>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024–2026, DEPHAN LLC.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
     </section>
-    <section>
-      <h2>ROS 1 Noetic</h2>
-      <p>Ubuntu 20.04 · For existing ROS 1 systems</p>
-      <nav aria-label="ROS 1 Noetic">
-        <a href="noetic/installation.html">Install for Noetic →</a>
-        <a href="noetic/dephan_node.html">Configure the node</a>
-        <a href="https://github.com/Dephan-LLC/dephan-ros-driver/tree/ros1">Source</a>
-      </nav>
-    </section>
-    <footer><a href="https://github.com/Dephan-LLC/dephan-ros-driver/issues">Report a driver issue</a></footer>
-  </main>
+  </div>
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+        All ROS distributions
+        <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+        <dl>
+            <dt>Versions</dt>
+            
+            <dd><a href="jazzy/index.html">ROS 2 Jazzy</a></dd>
+            
+            <dd><a href="noetic/index.html">ROS 1 Noetic</a></dd>
+            
+        </dl>
+    </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
 </body>
 </html>
