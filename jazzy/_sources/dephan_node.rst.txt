@@ -28,10 +28,10 @@ a namespace they resolve to the following topics. The demo explicitly uses
      - Content
    * - ``/scan``
      - ``LaserScan``
-     - Ranges in metres, intensity, infinity for missing returns
+     - Ranges in metres, intensity, ``-Inf`` for close returns and ``+Inf`` for missing echoes
    * - ``/points``
      - ``PointCloud2``
-     - XYZ in metres, z = 0, NaN for missing returns
+     - XYZ in metres, z = 0, ``NaN`` for missing or out-of-range points
    * - ``/diagnostics``
      - ``DiagnosticArray``
      - Stream state, packet and scan counts, socket recovery
@@ -44,21 +44,90 @@ for one 115-ray message per packet.
 Geometry and time
 -----------------
 
-The default ``frame_id`` is ``laser``. The first encoder sample is at
-``angle_offset_deg`` (90 degrees by default). Angles increase around +Z,
-with zero along +X. The angular step is 360 / 2,300 degrees.
-Set the offset to match the sensor convention and publish a static transform
-from ``base_link`` to the sensor frame using the measured mounting pose.
-Avoid applying the same rotation in both places.
+The default ``laser`` frame has its origin at the scan centre. The first
+ray of a revolution points along +X. Angles increase counterclockwise
+when viewed from above, with +Z pointing up. On the M360, +X points
+away from the connectors.
+
+The last column follows the top view in the M360 manual, with the
+connectors on the right. The M1 uses the same encoder indices and
+axes, but its zero ray points up in the corresponding drawing.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Ray index
+     - Angle
+     - Sensor axis
+     - M360 top view
+   * - 0
+     - 0°
+     - +X
+     - Left
+   * - 575
+     - 90°
+     - +Y
+     - Down
+   * - 1150
+     - 180°
+     - −X
+     - Right
+   * - 1725
+     - 270°
+     - −Y
+     - Up
+
+The M360 web preview and its ``scan.xyz`` export use screen coordinates.
+With zero rotation and inversion off, the exported X and Y have the
+opposite signs to the sensor coordinates. Display settings do not
+affect UDP packets.
+
+For sample ``i`` (0 to 114) in a UDP or PCAP packet, the ray index is
+``ENC + i``. Its angle in degrees is ``(ENC + i) * 360 / 2300 + angle_offset_deg``.
+In ``FULL`` mode the scan begins at index 0. In ``SINGLE`` mode each scan
+begins at the packet's ``ENC``. For range R and angle θ, the point is
+``(R cos θ, R sin θ, 0)``. The same rotation applies to zone markers.
+
+.. note::
+
+   The default ``angle_offset_deg`` is now **0°**. If your installation
+   compensated for the previous +90° default, check the offset in your
+   JSON file, launch arguments and static transform. Use the measured
+   mounting pose for the transform from ``base_link`` to ``laser``.
+   An explicit offset still rotates the output counterclockwise for
+   positive values.
 
 The driver estimates the first ray's ROS timestamp from host receipt time,
 encoder position and rotation frequency. Network and host scheduling delays
 remain. The device timestamp may be on a different clock. Do not assume
 hardware time synchronization. Both output messages share the same header.
 
-Set ``range_min_m`` and ``range_max_m`` to the usable limits of your unit.
-The defaults of 0 and 100 metres are software settings. The reported limits
-stay constant when objects enter or leave the scene.
+.. _minimum-range:
+
+Filter close returns
+--------------------
+
+Set ``range_min_m`` in metres in the JSON file or as a launch argument.
+The default of ``0.0`` disables the minimum range filter. For example, to
+exclude returns closer than 20 cm on a live sensor, use the following command.
+
+.. code-block:: bash
+
+    ros2 launch mech_lidar_driver udp.launch.py source_ip:=192.168.0.120 range_min_m:=0.2
+
+The driver reports the threshold in ``LaserScan.range_min`` for UDP and
+PCAP in both ``FULL`` and ``SINGLE`` modes. A reading exactly at the threshold
+retains its range and intensity. Below the threshold the driver publishes
+``-Inf`` and zero intensity. A missing echo remains ``+Inf``. These values
+follow `ROS REP 117 <https://www.ros.org/reps/rep-0117.html>`_.
+
+Both cases produce ``NaN`` for all three coordinates in ``PointCloud2``.
+The array sizes, ray angles and timing stay unchanged. Filtering affects
+ROS messages only. The device settings and original PCAP stay unchanged.
+
+Choose ``0 <= range_min_m < range_max_m``. The upper limit defaults to
+100 metres. It sets ``LaserScan.range_max`` and excludes more distant points
+from the cloud. Consumers should discard scan values above ``range_max``.
 
 JSON configuration
 ------------------

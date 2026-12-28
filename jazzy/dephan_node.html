@@ -51,6 +51,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Configure the LiDAR node</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#input-and-output">Input and output</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#geometry-and-time">Geometry and time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#filter-close-returns">Filter close returns</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#json-configuration">JSON configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#multiple-lidars">Multiple LiDARs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
@@ -129,11 +130,11 @@ a namespace they resolve to the following topics. The demo explicitly uses
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/scan</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">LaserScan</span></code></p></td>
-<td><p>Ranges in metres, intensity, infinity for missing returns</p></td>
+<td><p>Ranges in metres, intensity, <code class="docutils literal notranslate"><span class="pre">-Inf</span></code> for close returns and <code class="docutils literal notranslate"><span class="pre">+Inf</span></code> for missing echoes</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/points</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PointCloud2</span></code></p></td>
-<td><p>XYZ in metres, z = 0, NaN for missing returns</p></td>
+<td><p>XYZ in metres, z = 0, <code class="docutils literal notranslate"><span class="pre">NaN</span></code> for missing or out-of-range points</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/diagnostics</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">DiagnosticArray</span></code></p></td>
@@ -148,19 +149,86 @@ for one 115-ray message per packet.</p>
 </section>
 <section id="geometry-and-time">
 <h2>Geometry and time<a class="headerlink" href="#geometry-and-time" title="Link to this heading"></a></h2>
-<p>The default <code class="docutils literal notranslate"><span class="pre">frame_id</span></code> is <code class="docutils literal notranslate"><span class="pre">laser</span></code>. The first encoder sample is at
-<code class="docutils literal notranslate"><span class="pre">angle_offset_deg</span></code> (90 degrees by default). Angles increase around +Z,
-with zero along +X. The angular step is 360 / 2,300 degrees.
-Set the offset to match the sensor convention and publish a static transform
-from <code class="docutils literal notranslate"><span class="pre">base_link</span></code> to the sensor frame using the measured mounting pose.
-Avoid applying the same rotation in both places.</p>
+<p>The default <code class="docutils literal notranslate"><span class="pre">laser</span></code> frame has its origin at the scan centre. The first
+ray of a revolution points along +X. Angles increase counterclockwise
+when viewed from above, with +Z pointing up. On the M360, +X points
+away from the connectors.</p>
+<p>The last column follows the top view in the M360 manual, with the
+connectors on the right. The M1 uses the same encoder indices and
+axes, but its zero ray points up in the corresponding drawing.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Ray index</p></th>
+<th class="head"><p>Angle</p></th>
+<th class="head"><p>Sensor axis</p></th>
+<th class="head"><p>M360 top view</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>0°</p></td>
+<td><p>+X</p></td>
+<td><p>Left</p></td>
+</tr>
+<tr class="row-odd"><td><p>575</p></td>
+<td><p>90°</p></td>
+<td><p>+Y</p></td>
+<td><p>Down</p></td>
+</tr>
+<tr class="row-even"><td><p>1150</p></td>
+<td><p>180°</p></td>
+<td><p>−X</p></td>
+<td><p>Right</p></td>
+</tr>
+<tr class="row-odd"><td><p>1725</p></td>
+<td><p>270°</p></td>
+<td><p>−Y</p></td>
+<td><p>Up</p></td>
+</tr>
+</tbody>
+</table>
+<p>The M360 web preview and its <code class="docutils literal notranslate"><span class="pre">scan.xyz</span></code> export use screen coordinates.
+With zero rotation and inversion off, the exported X and Y have the
+opposite signs to the sensor coordinates. Display settings do not
+affect UDP packets.</p>
+<p>For sample <code class="docutils literal notranslate"><span class="pre">i</span></code> (0 to 114) in a UDP or PCAP packet, the ray index is
+<code class="docutils literal notranslate"><span class="pre">ENC</span> <span class="pre">+</span> <span class="pre">i</span></code>. Its angle in degrees is <code class="docutils literal notranslate"><span class="pre">(ENC</span> <span class="pre">+</span> <span class="pre">i)</span> <span class="pre">*</span> <span class="pre">360</span> <span class="pre">/</span> <span class="pre">2300</span> <span class="pre">+</span> <span class="pre">angle_offset_deg</span></code>.
+In <code class="docutils literal notranslate"><span class="pre">FULL</span></code> mode the scan begins at index 0. In <code class="docutils literal notranslate"><span class="pre">SINGLE</span></code> mode each scan
+begins at the packet’s <code class="docutils literal notranslate"><span class="pre">ENC</span></code>. For range R and angle θ, the point is
+<code class="docutils literal notranslate"><span class="pre">(R</span> <span class="pre">cos</span> <span class="pre">θ,</span> <span class="pre">R</span> <span class="pre">sin</span> <span class="pre">θ,</span> <span class="pre">0)</span></code>. The same rotation applies to zone markers.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The default <code class="docutils literal notranslate"><span class="pre">angle_offset_deg</span></code> is now <strong>0°</strong>. If your installation
+compensated for the previous +90° default, check the offset in your
+JSON file, launch arguments and static transform. Use the measured
+mounting pose for the transform from <code class="docutils literal notranslate"><span class="pre">base_link</span></code> to <code class="docutils literal notranslate"><span class="pre">laser</span></code>.
+An explicit offset still rotates the output counterclockwise for
+positive values.</p>
+</div>
 <p>The driver estimates the first ray’s ROS timestamp from host receipt time,
 encoder position and rotation frequency. Network and host scheduling delays
 remain. The device timestamp may be on a different clock. Do not assume
 hardware time synchronization. Both output messages share the same header.</p>
-<p>Set <code class="docutils literal notranslate"><span class="pre">range_min_m</span></code> and <code class="docutils literal notranslate"><span class="pre">range_max_m</span></code> to the usable limits of your unit.
-The defaults of 0 and 100 metres are software settings. The reported limits
-stay constant when objects enter or leave the scene.</p>
+</section>
+<section id="filter-close-returns">
+<span id="minimum-range"></span><h2>Filter close returns<a class="headerlink" href="#filter-close-returns" title="Link to this heading"></a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">range_min_m</span></code> in metres in the JSON file or as a launch argument.
+The default of <code class="docutils literal notranslate"><span class="pre">0.0</span></code> disables the minimum range filter. For example, to
+exclude returns closer than 20 cm on a live sensor, use the following command.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>mech_lidar_driver<span class="w"> </span>udp.launch.py<span class="w"> </span>source_ip:<span class="o">=</span><span class="m">192</span>.168.0.120<span class="w"> </span>range_min_m:<span class="o">=</span><span class="m">0</span>.2
+</pre></div>
+</div>
+<p>The driver reports the threshold in <code class="docutils literal notranslate"><span class="pre">LaserScan.range_min</span></code> for UDP and
+PCAP in both <code class="docutils literal notranslate"><span class="pre">FULL</span></code> and <code class="docutils literal notranslate"><span class="pre">SINGLE</span></code> modes. A reading exactly at the threshold
+retains its range and intensity. Below the threshold the driver publishes
+<code class="docutils literal notranslate"><span class="pre">-Inf</span></code> and zero intensity. A missing echo remains <code class="docutils literal notranslate"><span class="pre">+Inf</span></code>. These values
+follow <a class="reference external" href="https://www.ros.org/reps/rep-0117.html">ROS REP 117</a>.</p>
+<p>Both cases produce <code class="docutils literal notranslate"><span class="pre">NaN</span></code> for all three coordinates in <code class="docutils literal notranslate"><span class="pre">PointCloud2</span></code>.
+The array sizes, ray angles and timing stay unchanged. Filtering affects
+ROS messages only. The device settings and original PCAP stay unchanged.</p>
+<p>Choose <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">range_min_m</span> <span class="pre">&lt;</span> <span class="pre">range_max_m</span></code>. The upper limit defaults to
+100 metres. It sets <code class="docutils literal notranslate"><span class="pre">LaserScan.range_max</span></code> and excludes more distant points
+from the cloud. Consumers should discard scan values above <code class="docutils literal notranslate"><span class="pre">range_max</span></code>.</p>
 </section>
 <section id="json-configuration">
 <h2>JSON configuration<a class="headerlink" href="#json-configuration" title="Link to this heading"></a></h2>

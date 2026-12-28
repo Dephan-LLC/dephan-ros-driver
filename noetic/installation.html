@@ -142,7 +142,11 @@ disable <strong>LaserScan</strong> and enable <strong>PointCloud2</strong> in th
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>roslaunch<span class="w"> </span>mech_lidar_driver<span class="w"> </span>demo.launch<span class="w"> </span>rviz:<span class="o">=</span><span class="nb">false</span>
 </pre></div>
 </div>
-<p>Press Ctrl+C to stop playback before starting the live driver.</p>
+<p>Press Ctrl+C to stop playback. To see the <a class="reference internal" href="dephan_node.html#minimum-range"><span class="std std-ref">minimum range filter</span></a> in RViz, replay the same scene with a 2 m threshold.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>roslaunch<span class="w"> </span>mech_lidar_driver<span class="w"> </span>demo.launch<span class="w"> </span>range_min_m:<span class="o">=</span><span class="m">2</span>.0
+</pre></div>
+</div>
+<p>Stop playback before starting the live driver.</p>
 <p>The source file is <code class="docutils literal notranslate"><span class="pre">src/mech_lidar_driver/samples/room_corridor.pcap</span></code>.
 To regenerate it, run the following command at the repository root and
 rebuild the package to update the installed copy.</p>
