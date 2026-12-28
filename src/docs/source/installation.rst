@@ -57,7 +57,14 @@ In Docker or on a host without a display, start the demo without RViz.
 
     roslaunch mech_lidar_driver demo.launch rviz:=false
 
-Press Ctrl+C to stop playback before starting the live driver.
+Press Ctrl+C to stop playback. To see the :ref:`minimum range filter
+<minimum-range>` in RViz, replay the same scene with a 2 m threshold.
+
+.. code-block:: bash
+
+    roslaunch mech_lidar_driver demo.launch range_min_m:=2.0
+
+Stop playback before starting the live driver.
 
 The source file is ``src/mech_lidar_driver/samples/room_corridor.pcap``.
 To regenerate it, run the following command at the repository root and

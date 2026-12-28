@@ -60,8 +60,7 @@ make_pointcloud_msg(const sensor_msgs::LaserScan& scan) {
     for (size_t i = 0; i < scan.ranges.size();
          ++i, ++iter_x, ++iter_y, ++iter_z) {
         float range = scan.ranges[i];
-        if (!std::isfinite(range) || range < scan.range_min ||
-            range > scan.range_max) {
+        if (!std::isfinite(range) || range > scan.range_max) {
             *iter_x = std::numeric_limits<float>::quiet_NaN();
             *iter_y = std::numeric_limits<float>::quiet_NaN();
             *iter_z = std::numeric_limits<float>::quiet_NaN();
@@ -505,8 +504,17 @@ void Driver::poll_scan(bool full) {
         const float* intensities =
             full ? assembler.intensities().data() : pkt.intensities;
         for (size_t i = 0; i < count; ++i) {
-            scan.ranges[i]      = ranges[i] / 1000.0F;
-            scan.intensities[i] = intensities[i];
+            const float range_m = ranges[i] / 1000.0F;
+            if (range_m < scan.range_min) {
+                // REP 117: preserve the ray index and distinguish too close
+                // (-Inf) from no return (+Inf).
+                scan.ranges[i]      = -std::numeric_limits<float>::infinity();
+                scan.intensities[i] = 0.0F;
+            }
+            else {
+                scan.ranges[i]      = range_m;
+                scan.intensities[i] = intensities[i];
+            }
         }
         laserscan_publisher.publish(scan);
         pointcloud_publisher.publish(make_pointcloud_msg(scan));

@@ -29,11 +29,12 @@ def run_check(name, check):
     check(received, time.sleep)
 
 
-def check_frame(scan, cloud):
+def check_frame(scan, cloud, range_min_m=0.0):
     assert scan.header.frame_id == cloud.header.frame_id == "laser"
     assert len(scan.ranges) == len(scan.intensities) == cloud.width == 2300
     assert cloud.height == 1 and len(cloud.data) == 2300 * cloud.point_step
-    assert scan.range_min == 0.0 and scan.range_max == 100.0
+    assert math.isclose(scan.range_min, range_min_m, abs_tol=1e-7)
+    assert scan.range_max == 100.0
     assert math.isclose(scan.scan_time, 0.1, abs_tol=1e-5)
     assert scan.angle_min == 0.0
     assert math.isclose(scan.angle_increment, math.tau / 2300, rel_tol=1e-6)

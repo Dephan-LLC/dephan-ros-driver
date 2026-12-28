@@ -1,8 +1,10 @@
 <launch>
   <arg name="rviz" default="true" doc="Open RViz alongside the sample replay" />
+  <arg name="range_min_m" default="" doc="Minimum range in metres for the sample replay" />
 
   <include file="$(find mech_lidar_driver)/launch/pcap.launch">
     <arg name="pcap_path" value="$(find mech_lidar_driver)/samples/room_corridor.pcap" />
+    <arg name="range_min_m" value="$(arg range_min_m)" />
     <arg name="frame_id" value="laser" />
     <arg name="scan_topic" value="/scan" />
     <arg name="pointcloud_topic" value="/points" />

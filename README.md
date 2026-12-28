@@ -74,13 +74,25 @@ rostopic hz /scan
 
 In RViz, set **Fixed Frame** to `laser` and add a LaserScan display on `/scan`
 or a PointCloud2 display on `/points`. For a robot, publish the measured transform
-from `base_link` to `laser`. Set `range_min_m` and `range_max_m` to match the
-device. The defaults of 0 and 100 m are software settings.
+from `base_link` to `laser`.
 
 **Sensor frame.** The first ray points along `+X` (away from the connectors on the M360).
 Angles increase counterclockwise when viewed from above. The default `angle_offset_deg`
 is now `0.0`. If you compensated for the old +90° offset, check your launch arguments,
 JSON configuration and transform from `base_link` to `laser`.
+
+## Filter close returns
+
+The minimum range filter is off by default (`range_min_m:=0.0`). To exclude
+returns closer than 20 cm, start the driver with the following command.
+
+```bash
+roslaunch mech_lidar_driver udp.launch source_ip:=192.168.0.120 range_min_m:=0.2
+```
+
+The threshold is in metres and appears in `LaserScan.range_min`. A return
+at exactly 20 cm is kept. Closer rays keep their indices with `-Inf` range,
+zero intensity and `NaN` XYZ. The same parameter works for PCAP and the demo.
 
 ## Test without hardware
 

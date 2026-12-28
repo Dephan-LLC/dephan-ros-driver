@@ -10,8 +10,11 @@ from stream_smoke import check_frame, run_check
 
 def check_stream(received, poll):
     # Give every ray a unique range so a shifted or reversed scan cannot pass.
+    samples = [(1000 + i, 100) for i in range(2300)]
+    # Cross a packet boundary at the exact 200 mm cutoff. Include a missing echo.
+    samples[113:118] = [(0, 50), (199, 51), (200, 52), (201, 53), (0xFFFFFFFF, 0)]
     payloads = [
-        b"".join(struct.pack("<II", 1000 + first + i, 100) for i in range(115))
+        b"".join(struct.pack("<II", *s) for s in samples[first:first + 115])
         for first in range(0, 2300, 115)
     ]
     deadline = time.monotonic() + 15
@@ -39,10 +42,19 @@ def check_stream(received, poll):
 
     scan = received["/scan"]
     cloud = received["/points"]
-    check_frame(scan, cloud)
-    for i, distance in enumerate(scan.ranges):
-        assert math.isclose(distance, (1000 + i) / 1000, abs_tol=1e-6)
-    print("UDP passed. Received a full 2300-point scan, point cloud and diagnostics.")
+    check_frame(scan, cloud, range_min_m=0.2)
+    for i, (mm, intensity) in enumerate(samples):
+        distance = scan.ranges[i]
+        xyz = struct.unpack_from("<fff", cloud.data, i * cloud.point_step)
+        if mm < 200 or mm == 0xFFFFFFFF:
+            assert distance == (-math.inf if mm < 200 else math.inf)
+            assert scan.intensities[i] == 0.0
+            assert all(math.isnan(value) for value in xyz)
+        else:
+            assert math.isclose(distance, mm / 1000, abs_tol=1e-6)
+            assert scan.intensities[i] == intensity
+            assert math.isclose(math.hypot(*xyz), distance, abs_tol=1e-6)
+    print("UDP passed. Verified 2300 rays, minimum range, cloud and diagnostics.")
 
 
 if __name__ == "__main__":
