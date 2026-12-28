@@ -28,10 +28,10 @@ a namespace they resolve to the following topics. The demo explicitly uses
      - Content
    * - ``/scan``
      - ``LaserScan``
-     - Ranges in metres, intensity, infinity for missing returns
+     - Ranges in metres, intensity, ``-Inf`` for close returns and ``+Inf`` for missing echoes
    * - ``/points``
      - ``PointCloud2``
-     - XYZ in metres, z = 0, NaN for missing returns
+     - XYZ in metres, z = 0, ``NaN`` for missing or out-of-range points
    * - ``/diagnostics``
      - ``DiagnosticArray``
      - Stream state, packet and scan counts, socket recovery
@@ -102,9 +102,32 @@ encoder position and rotation frequency. Network and host scheduling delays
 remain. The device timestamp may be on a different clock. Do not assume
 hardware time synchronization. Both output messages share the same header.
 
-Set ``range_min_m`` and ``range_max_m`` to the usable limits of your unit.
-The defaults of 0 and 100 metres are software settings. The reported limits
-stay constant when objects enter or leave the scene.
+.. _minimum-range:
+
+Filter close returns
+--------------------
+
+Set ``range_min_m`` in metres in the JSON file or as a launch argument.
+The default of ``0.0`` disables the minimum range filter. For example, to
+exclude returns closer than 20 cm on a live sensor, use the following command.
+
+.. code-block:: bash
+
+    ros2 launch mech_lidar_driver udp.launch.py source_ip:=192.168.0.120 range_min_m:=0.2
+
+The driver reports the threshold in ``LaserScan.range_min`` for UDP and
+PCAP in both ``FULL`` and ``SINGLE`` modes. A reading exactly at the threshold
+retains its range and intensity. Below the threshold the driver publishes
+``-Inf`` and zero intensity. A missing echo remains ``+Inf``. These values
+follow `ROS REP 117 <https://www.ros.org/reps/rep-0117.html>`_.
+
+Both cases produce ``NaN`` for all three coordinates in ``PointCloud2``.
+The array sizes, ray angles and timing stay unchanged. Filtering affects
+ROS messages only. The device settings and original PCAP stay unchanged.
+
+Choose ``0 <= range_min_m < range_max_m``. The upper limit defaults to
+100 metres. It sets ``LaserScan.range_max`` and excludes more distant points
+from the cloud. Consumers should discard scan values above ``range_max``.
 
 JSON configuration
 ------------------
