@@ -44,12 +44,58 @@ for one 115-ray message per packet.
 Geometry and time
 -----------------
 
-The default ``frame_id`` is ``laser``. The first encoder sample is at
-``angle_offset_deg`` (90 degrees by default). Angles increase around +Z,
-with zero along +X. The angular step is 360 / 2,300 degrees.
-Set the offset to match the sensor convention and publish a static transform
-from ``base_link`` to the sensor frame using the measured mounting pose.
-Avoid applying the same rotation in both places.
+The default ``laser`` frame has its origin at the scan centre. The first
+ray of a revolution points along +X. Angles increase counterclockwise
+when viewed from above, with +Z pointing up. On the M360, +X points
+away from the connectors.
+
+The last column follows the top view in the M360 manual, with the
+connectors on the right. The M1 uses the same encoder indices and
+axes, but its zero ray points up in the corresponding drawing.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Ray index
+     - Angle
+     - Sensor axis
+     - M360 top view
+   * - 0
+     - 0°
+     - +X
+     - Left
+   * - 575
+     - 90°
+     - +Y
+     - Down
+   * - 1150
+     - 180°
+     - −X
+     - Right
+   * - 1725
+     - 270°
+     - −Y
+     - Up
+
+The M360 web preview and its ``scan.xyz`` export use screen coordinates.
+With zero rotation and inversion off, the exported X and Y have the
+opposite signs to the sensor coordinates. Display settings do not
+affect UDP packets.
+
+For sample ``i`` (0 to 114) in a UDP or PCAP packet, the ray index is
+``ENC + i``. Its angle in degrees is ``(ENC + i) * 360 / 2300 + angle_offset_deg``.
+In ``FULL`` mode the scan begins at index 0. In ``SINGLE`` mode each scan
+begins at the packet's ``ENC``. For range R and angle θ, the point is
+``(R cos θ, R sin θ, 0)``. The same rotation applies to zone markers.
+
+.. note::
+
+   The default ``angle_offset_deg`` is now **0°**. If your installation
+   compensated for the previous +90° default, check the offset in your
+   JSON file, launch arguments and static transform. Use the measured
+   mounting pose for the transform from ``base_link`` to ``laser``.
+   An explicit offset still rotates the output counterclockwise for
+   positive values.
 
 The driver estimates the first ray's ROS timestamp from host receipt time,
 encoder position and rotation frequency. Network and host scheduling delays

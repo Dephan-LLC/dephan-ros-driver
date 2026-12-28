@@ -34,7 +34,8 @@ struct DriverConfig {
     std::string topic;
     std::string pointcloud_topic = "points";
     std::string frame_id = "laser";
-    double angle_offset_deg = 90.0;
+    /** Extra rotation from the native encoder frame (ENC 0 is +X). */
+    double angle_offset_deg = 0.0;
     double range_min_m = 0.0;
     double range_max_m = 100.0;
 

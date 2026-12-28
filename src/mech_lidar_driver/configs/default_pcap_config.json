@@ -5,7 +5,7 @@
     "topic": "scan",
     "pointcloud_topic": "points",
     "frame_id": "laser",
-    "angle_offset_deg": 90.0,
+    "angle_offset_deg": 0.0,
     "range_min_m": 0.0,
     "range_max_m": 100.0,
     "safety_debug": false,

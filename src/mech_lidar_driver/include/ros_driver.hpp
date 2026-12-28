@@ -49,7 +49,7 @@ struct DriverRuntimeOptions {
     /**
      * Angle offset in radians applied to scan angles and zone visualization.
      */
-    double angle_offset_rad = 1.5707963267948966;
+    double angle_offset_rad = 0.0;
 
     /** Measurement limits in metres, independent of the current scene. */
     double range_min_m = 0.0;

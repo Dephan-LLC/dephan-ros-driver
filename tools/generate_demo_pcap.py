@@ -152,7 +152,8 @@ def generate(path):
             for channel in range(CHANNELS):
                 t = (index * CHANNELS + channel) / (HZ * RAYS)
                 x, y, yaw = pose(t)
-                angle = yaw + math.pi / 2 + math.tau * (encoder + channel) / RAYS
+                # Encoder zero points along the sensor's +X axis (direction of travel).
+                angle = yaw + math.tau * (encoder + channel) / RAYS
                 distance, strength, incidence = trace(x, y, angle)
                 mm = round(1000 * distance + rng.gauss(0, SIGMA_MM))
                 # Synthetic pulse widths vary with material, distance and incidence.

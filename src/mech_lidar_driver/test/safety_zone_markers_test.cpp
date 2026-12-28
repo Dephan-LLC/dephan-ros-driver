@@ -1,4 +1,5 @@
 #include "safety_zone_markers.hpp"
+#include <cmath>
 #include <gtest/gtest.h>
 #include <visualization_msgs/msg/marker.hpp>
 
@@ -75,9 +76,13 @@ TEST(SafetyZoneMarkersTest, BuildsSectorWithUnknownStatusColor) {
 
     ASSERT_EQ(markers.markers.size(), 2u);
     const auto& marker = markers.markers[1];
-    EXPECT_GE(marker.points.size(), 11u);
+    ASSERT_GE(marker.points.size(), 11u);
     EXPECT_DOUBLE_EQ(marker.points.front().x, 0.0);
     EXPECT_DOUBLE_EQ(marker.points.back().x, 0.0);
+    // The sector spans -30 to +30 degrees around the zero ray (+X).
+    EXPECT_NEAR(marker.points[1].x, 2.5 * std::cos(PI / 6), 1e-9);
+    EXPECT_NEAR(marker.points[1].y, -1.25, 1e-9);
+    EXPECT_NEAR(marker.points[marker.points.size() - 2].y, 1.25, 1e-9);
     EXPECT_FLOAT_EQ(marker.color.r, 1.0f);
     EXPECT_FLOAT_EQ(marker.color.g, 0.8f);
 }
