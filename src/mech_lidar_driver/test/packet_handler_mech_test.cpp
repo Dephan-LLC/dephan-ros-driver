@@ -209,6 +209,22 @@ TEST(FullScanAssembler, HandlesCounterWrapAndDoesNotRepublishDuplicates) {
     EXPECT_FLOAT_EQ(assembler.ranges_mm()[0], 1000.0F);
 }
 
+TEST(ScanGeometry, PacketAnglesFollowTheSameAxesAsFullScans) {
+    const double quarter_turn = std::acos(-1.0) / 2.0;
+    const auto full = dephan_ros::scan_geometry(0.0, 10, 0, 2300);
+    EXPECT_FLOAT_EQ(full.angle_min, 0.0F);
+    EXPECT_GT(full.angle_increment, 0.0F);
+    for (size_t quadrant = 0; quadrant < 4; ++quadrant) {
+        const auto first = quadrant * 575;
+        const auto packet = dephan_ros::scan_geometry(0.0, 10, first, 115);
+        EXPECT_NEAR(packet.angle_min, quadrant * quarter_turn, 1e-6);
+        EXPECT_FLOAT_EQ(packet.angle_min, first * full.angle_increment);
+    }
+    const auto last = dephan_ros::scan_geometry(0.0, 10, 2185, 115);
+    EXPECT_FLOAT_EQ(last.angle_max, full.angle_max);
+    EXPECT_NEAR(full.angle_max, 4 * quarter_turn - full.angle_increment, 1e-6);
+}
+
 TEST(ScanGeometry, UsesLastRayAndConsistentPointTiming) {
     const auto full   = dephan_ros::scan_geometry(1.0, 10, 0, 2300);
     const auto single = dephan_ros::scan_geometry(1.0, 10, 2185, 115);

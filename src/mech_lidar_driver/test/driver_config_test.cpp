@@ -32,7 +32,7 @@ TEST(DriverConfig, ParsesRequiredUdpFieldsAndDefaults) {
     EXPECT_EQ(result.topic, "scan");
     EXPECT_EQ(result.pointcloud_topic, "points");
     EXPECT_EQ(result.frame_id, "laser");
-    EXPECT_DOUBLE_EQ(result.angle_offset_deg, 90.0);
+    EXPECT_DOUBLE_EQ(result.angle_offset_deg, 0.0);
     EXPECT_DOUBLE_EQ(result.range_min_m, 0.0);
     EXPECT_DOUBLE_EQ(result.range_max_m, 100.0);
     EXPECT_TRUE(result.effective_http_host().empty());
@@ -40,6 +40,15 @@ TEST(DriverConfig, ParsesRequiredUdpFieldsAndDefaults) {
     EXPECT_EQ(result.diagnostics_topic, "diagnostics");
     EXPECT_EQ(result.udp_reconnect_initial_ms, 250);
     EXPECT_EQ(result.udp_reconnect_max_ms, 5000);
+}
+
+TEST(DriverConfig, PreservesExplicitAngleOffset) {
+    auto config = valid_udp_config();
+    config["angle_offset_deg"] = 90.0;
+    const auto parsed = dephan_ros::parse_driver_config(config);
+    EXPECT_DOUBLE_EQ(parsed.angle_offset_deg, 90.0);
+    const auto saved = dephan_ros::driver_config_to_json(parsed);
+    EXPECT_EQ(saved.at("angle_offset_deg"), 90.0);
 }
 
 TEST(DriverConfig, ImplicitHttpHostFollowsSourceOverrides) {
@@ -84,6 +93,7 @@ TEST(DriverConfig, ParsesPcapConfiguration) {
 
     EXPECT_EQ(result.mode, DriverMode::PCAP);
     EXPECT_EQ(result.capture_type, CaptureType::SINGLE);
+    EXPECT_DOUBLE_EQ(result.angle_offset_deg, 0.0);
     EXPECT_EQ(result.pcap_path, "/tmp/lidar.pcap");
     EXPECT_TRUE(result.effective_http_host().empty());
 }

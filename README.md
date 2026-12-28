@@ -77,6 +77,11 @@ or a PointCloud2 display on `/points`. For a robot, publish the measured transfo
 from `base_link` to `laser`. Set `range_min_m` and `range_max_m` to match the
 device. The defaults of 0 and 100 m are software settings.
 
+**Sensor frame.** The first ray points along `+X` (away from the connectors on the M360).
+Angles increase counterclockwise when viewed from above. The default `angle_offset_deg`
+is now `0.0`. If you compensated for the old +90° offset, check your launch arguments,
+JSON configuration and transform from `base_link` to `laser`.
+
 ## Test without hardware
 
 Run the unit tests and check both UDP loopback and PCAP replay after building.

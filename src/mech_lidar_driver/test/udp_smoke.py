@@ -9,18 +9,23 @@ from stream_smoke import check_frame, run_check
 
 
 def check_stream(received, poll):
+    # Give every ray a unique range so a shifted or reversed scan cannot pass.
+    payloads = [
+        b"".join(struct.pack("<II", 1000 + first + i, 100) for i in range(115))
+        for first in range(0, 2300, 115)
+    ]
     deadline = time.monotonic() + 15
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender:
         rotation = 0
         while time.monotonic() < deadline:
-            for index in range(20):
+            for index, payload in enumerate(payloads):
                 # Magic, version, rotation, speed, encoder, TS_FRAC and TS_SEC.
                 now = time.time()
                 header = struct.pack(
                     "<BBHHHII", 0x68, 0, rotation, 10, index * 115,
                     int((now % 1) * 2**32), int(now),
                 )
-                packet = header + struct.pack("<II", 2500, 100) * 115
+                packet = header + payload
                 sender.sendto(packet, ("127.0.0.1", 51007))
                 poll(0.005)
             rotation += 1
@@ -35,7 +40,8 @@ def check_stream(received, poll):
     scan = received["/scan"]
     cloud = received["/points"]
     check_frame(scan, cloud)
-    assert all(math.isclose(r, 2.5) for r in scan.ranges)
+    for i, distance in enumerate(scan.ranges):
+        assert math.isclose(distance, (1000 + i) / 1000, abs_tol=1e-6)
     print("UDP passed. Received a full 2300-point scan, point cloud and diagnostics.")
 
 
